@@ -48,10 +48,18 @@
   .side{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);}
   .side .dot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 5px rgba(0,0,0,.25);}
   .dot.red{background:var(--red);} .dot.blue{background:var(--blue);}
-  .side .who{min-width:0;}
+  .side .who{min-width:0;flex:1 1 auto;}
   .side .name{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .side .role{font-size:11px;color:var(--ink2);}
-  .side .score{margin-left:auto;font-family:"M PLUS Rounded 1c",sans-serif;font-size:34px;font-weight:800;line-height:1;}
+  .side .role{font-size:11px;color:var(--ink2);white-space:nowrap;}
+  .side .score{margin-left:auto;font-family:"M PLUS Rounded 1c",sans-serif;font-size:34px;font-weight:800;line-height:1;white-space:nowrap;word-break:keep-all;flex:none;flex-shrink:0;}
+  /* スコア欄は全ゲーム横書き1行：折り返し禁止（「勝ち」「負け」が縦に割れないようにする） */
+  .scoreboard .side{min-width:0;}
+  .scoreboard .mid{flex:none;}
+  .side .score{white-space:nowrap!important;word-break:keep-all;flex:0 0 auto;min-width:max-content;}
+  /* 結果テキスト（勝ち／負け）を出す4ゲームは小さめフォントで必ず1行に収める */
+  #view-oldmaid .side,#view-colorone .side,#view-sevens .side,#view-daifugo .side{padding:8px 8px;gap:6px;}
+  #view-oldmaid .side .score,#view-colorone .side .score,#view-sevens .side .score,#view-daifugo .side .score{font-size:22px;letter-spacing:0;}
+  @media (max-width:400px){ #view-oldmaid .side .score,#view-colorone .side .score,#view-sevens .side .score,#view-daifugo .side .score{font-size:19px;} }
   .side.p2 .score{color:var(--blue);} .side.p1 .score{color:var(--red);}
   .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2px;}
   .mid .to{font-size:11px;color:var(--ink2);font-weight:700;white-space:nowrap;}
@@ -296,6 +304,13 @@
   .baba-fx-card.lose .fx-main{color:#b9c8d8;}
   .baba-fx-card.matchwin .fx-main{font-size:40px;}
   .baba-fx-card.matchlose .fx-main{font-size:30px;}
+  /* 決着バナー（勝ち／負け／引き分けで対になる見た目） */
+  .baba-fx-card.draw{border:3px solid #a8b6c4;background:rgba(28,36,48,.95);}
+  .baba-fx-card.draw .fx-main{color:#dbe6f0;}
+  .baba-fx-card.resultwin .fx-main{font-size:40px;white-space:nowrap;}
+  .baba-fx-card.resultlose .fx-main{font-size:36px;white-space:nowrap;}
+  .baba-fx-card.resultdraw .fx-main{font-size:36px;white-space:nowrap;}
+  @media (max-width:400px){ .baba-fx-card.resultwin .fx-main{font-size:31px;} .baba-fx-card.resultlose .fx-main,.baba-fx-card.resultdraw .fx-main{font-size:29px;} }
   @keyframes fxZoom{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.07);opacity:1}100%{transform:scale(1);opacity:1}}
   .confetti-wrap{position:fixed;inset:0;z-index:270;pointer-events:none;overflow:hidden;}
   .confetti-pc{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;opacity:.95;animation-name:confettiFall;animation-timing-function:linear;animation-fill-mode:forwards;}
@@ -1376,7 +1391,7 @@ try{
           <div class="g-icon" aria-hidden="true">🏒</div>
           <h3>エアホッケー</h3>
         </div>
-        <p>CPU対戦・同じ画面で2人対戦・オンライン対戦の3モード。7点先取、タッチ／マウス／キーボード対応。中継サーバーを無料枠に置けば離れた相手とも対戦できます。</p>
+        <p>CPU対戦・オンライン対戦の2モード。7点先取、タッチ／マウス／キーボード対応。中継サーバーを無料枠に置けば離れた相手とも対戦できます。</p>
         <button class="play-btn" type="button" data-open="hockey">エアホッケーで遊ぶ →</button>
       </article>
 
@@ -1514,7 +1529,7 @@ try{
           <div class="g-icon" aria-hidden="true">🃏</div>
           <h3>ババ抜き</h3>
         </div>
-        <p>ジョーカー1枚入りの53枚で戦う通常版ババ抜き。相手の手札から引く位置と、自分の手札のシャッフルが心理戦のカギ。ジョーカーを持って残った方が負け、先に3勝で決着。</p>
+        <p>ジョーカー1枚入りの53枚で戦う通常版ババ抜き。相手の手札から引く位置と、自分の手札のシャッフルが心理戦のカギ。ジョーカーを持って残った方が負け。1回勝負で決着。</p>
         <button class="play-btn" type="button" data-open="oldmaid">遊ぶ →</button>
       </article>
 
@@ -1541,7 +1556,7 @@ try{
           <div class="g-icon" aria-hidden="true">🎨</div>
           <h3>カラーワン</h3>
         </div>
-        <p>色か数字を合わせてカードを出していくカラフルなカードゲーム。スキップやドロー2（重ねて返せる）、ワイルドで攻めよう。残り1枚の「ワン！」宣言を忘れるとペナルティ。先に3勝で決着。</p>
+        <p>色か数字を合わせてカードを出していくカラフルなカードゲーム。スキップやドロー2（重ねて返せる）、ワイルドで攻めよう。残り1枚の「ワン！」宣言を忘れるとペナルティ。先に手札をなくした方の勝ち、1回勝負。</p>
         <button class="play-btn" type="button" data-open="colorone">遊ぶ →</button>
       </article>
 
@@ -1559,22 +1574,21 @@ try{
           <div class="g-icon" aria-hidden="true">7️⃣</div>
           <h3>七並べ</h3>
         </div>
-        <p>7の横に隣り合う数字を順に並べていく定番ゲーム。相手の欲しいカードを止める読み合いが熱い。パスは3回まで、4回目で脱落。先に手札をなくして3勝先取。</p>
+        <p>7の横に隣り合う数字を順に並べていく定番ゲーム。相手の欲しいカードを止める読み合いが熱い。パスは3回まで、4回目で脱落。先に手札をなくした方の勝ち、1回勝負。</p>
         <button class="play-btn" type="button" data-open="sevens">遊ぶ →</button>
       </article>
 
       <article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">👑</div>
-          <h3>大富豪（2人用）</h3>
+          <h3>大富豪</h3>
         </div>
-        <p>38枚（3〜6なし＋ジョーカー2枚）で遊ぶ2人用ルール。同数出し・連番・革命に、パスすると山札から1枚引く駆け引き。先に手札をなくして3勝先取。</p>
+        <p>38枚（3〜6なし＋ジョーカー2枚）で遊ぶ2人用ルール。同数出し・連番・革命に、パスすると山札から1枚引く駆け引き。先に手札をなくした方の勝ち、1回勝負。</p>
         <button class="play-btn" type="button" data-open="daifugo">遊ぶ →</button>
       </article>
 
     </div>
 
-    <p style="font-size:12px;color:var(--ink2);line-height:1.7;margin-top:18px;">どのゲームもインストール不要で、このページの中だけで遊べます。スコアはこのタブを開いている間だけ保持されます。</p>
   </div>
 
   <!-- ===== AIR HOCKEY ===== -->
@@ -1622,23 +1636,10 @@ try{
   <div class="controls">
     <div class="seg" role="tablist" aria-label="対戦モード">
       <button type="button" data-mode="cpu" class="on">CPU対戦</button>
-      <button type="button" data-mode="local">2人対戦</button>
       <button type="button" data-mode="online">オンライン</button>
     </div>
-    <div class="row">
-      <span id="diffWrap"><label class="lbl" for="diff">CPUの強さ</label>
-      <select class="btn" id="diff">
-        <option value="0.55">よわい</option>
-        <option value="0.8" selected>ふつう</option>
-        <option value="1.05">つよい</option>
-      </select></span>
-      <button class="btn" id="pauseBtn" type="button">一時停止</button>
-      <button class="btn" id="resetBtn" type="button">スコアリセット</button>
-    </div>
-
     <div class="panel" id="onlinePanel" hidden>
       <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホスト（赤・下側）になり、物理演算を担当します。後から入った人は自動で画面が反転し、自分が下側（青マレット）に見えます。</p>
       <div class="field">
         <label for="serverUrl">中継サーバーURL（WebSocket）</label>
         <input id="serverUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
@@ -1653,7 +1654,6 @@ try{
         <button class="btn" id="disconnectBtn" type="button" disabled>切断</button>
       </div>
       <div class="status"><span class="lamp" id="lamp"></span><span id="netStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
     </div>
   </div>
 
@@ -1679,29 +1679,7 @@ try{
         </ul>
       </div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="mineModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="mineModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="mineOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホストです。お互いの地雷配置は相手に送られますが、画面には表示されません。</p>
-      <div class="field">
-        <label for="mineUrl">中継サーバーURL（WebSocket）</label>
-        <input id="mineUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="mineRoom">ルームコード（合言葉）</label>
-        <input id="mineRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：mine-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="mineConnect" type="button">接続する</button>
-        <button class="btn" id="mineGen" type="button">コードを自動生成</button>
-        <button class="btn" id="mineDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="mineLamp"></span><span id="mineStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="race-stage" id="mineStageWrap" style="margin-top:0;">
       <div class="mine-flash" id="mineFlash"></div>
       <div class="mine-goal-gate" aria-hidden="true">
@@ -1780,7 +1758,27 @@ try{
         <button class="btn" id="mineResetBtn" type="button">最初からやり直す</button>
       </div>
     </section>
-
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="mineModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="mineModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="mineOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="mineUrl">中継サーバーURL（WebSocket）</label>
+        <input id="mineUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="mineRoom">ルームコード（合言葉）</label>
+        <input id="mineRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：mine-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="mineConnect" type="button">接続する</button>
+        <button class="btn" id="mineGen" type="button">コードを自動生成</button>
+        <button class="btn" id="mineDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="mineLamp"></span><span id="mineStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== 投票じゃんけん ===== -->
@@ -1800,29 +1798,7 @@ try{
         </ul>
       </div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="voteModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="voteModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="voteOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホストになり、投票と配布を行います。相手の手札は送られません。</p>
-      <div class="field">
-        <label for="voteUrl">中継サーバーURL（WebSocket）</label>
-        <input id="voteUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="voteRoom">ルームコード（合言葉）</label>
-        <input id="voteRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：vote-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="voteConnect" type="button">接続する</button>
-        <button class="btn" id="voteGen" type="button">コードを自動生成</button>
-        <button class="btn" id="voteDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="voteLamp"></span><span id="voteStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="voteMsg">投票結果を見て、手札から出す手を選ぼう。</div>
 
     <div class="card" style="margin-top:12px;">
@@ -1855,7 +1831,27 @@ try{
         <button class="btn" id="voteResetBtn" type="button">新しい投票でやり直す</button>
       </div>
     </section>
-
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="voteModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="voteModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="voteOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="voteUrl">中継サーバーURL（WebSocket）</label>
+        <input id="voteUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="voteRoom">ルームコード（合言葉）</label>
+        <input id="voteRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：vote-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="voteConnect" type="button">接続する</button>
+        <button class="btn" id="voteGen" type="button">コードを自動生成</button>
+        <button class="btn" id="voteDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="voteLamp"></span><span id="voteStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== ダブルメモリー神経衰弱 ===== -->
@@ -1875,29 +1871,7 @@ try{
         </ul>
       </div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="dcModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="dcModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="dcOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホストになり、盤面を作ります（カードは裏向きで共有されます）。先攻はホストです。</p>
-      <div class="field">
-        <label for="dcUrl">中継サーバーURL（WebSocket）</label>
-        <input id="dcUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="dcRoom">ルームコード（合言葉）</label>
-        <input id="dcRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：memory-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="dcConnect" type="button">接続する</button>
-        <button class="btn" id="dcGen" type="button">コードを自動生成</button>
-        <button class="btn" id="dcDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="dcLamp"></span><span id="dcStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="dcMsg">あなたの番です。カードを2枚めくってください。</div>
 
     <div class="scoreboard" style="margin-top:12px;">
@@ -1912,7 +1886,27 @@ try{
       <button class="btn primary" id="dcStartBtn" type="button">シャッフルして最初から</button>
       <span class="hint">数字とマークが両方同じカード同士がペア。ペアを取ると続けてもう1回めくれます。</span>
     </div>
-
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="dcModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="dcModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="dcOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="dcUrl">中継サーバーURL（WebSocket）</label>
+        <input id="dcUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="dcRoom">ルームコード（合言葉）</label>
+        <input id="dcRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：memory-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="dcConnect" type="button">接続する</button>
+        <button class="btn" id="dcGen" type="button">コードを自動生成</button>
+        <button class="btn" id="dcDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="dcLamp"></span><span id="dcStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== インディアンポーカー ===== -->
@@ -1932,29 +1926,7 @@ try{
         </ul>
       </div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="inModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="inModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="inOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホストになり、山札と配布を管理します。相手には「相手に見える札」だけが送られ、自分の見える札はショーダウンまで分かりません。</p>
-      <div class="field">
-        <label for="inUrl">中継サーバーURL（WebSocket）</label>
-        <input id="inUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="inRoom">ルームコード（合言葉）</label>
-        <input id="inRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：poker-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="inConnect" type="button">接続する</button>
-        <button class="btn" id="inGen" type="button">コードを自動生成</button>
-        <button class="btn" id="inDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="inLamp"></span><span id="inStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="inMsg">カードが配られました。賭け方を選んでください。</div>
 
     <div class="scoreboard" style="margin-top:12px;">
@@ -1985,7 +1957,27 @@ try{
       <h2>戦況ログ</h2>
       <div class="glog" id="inLog"><div>対戦開始！</div></div>
     </section>
-
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="inModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="inModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="inOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="inUrl">中継サーバーURL（WebSocket）</label>
+        <input id="inUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="inRoom">ルームコード（合言葉）</label>
+        <input id="inRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：poker-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="inConnect" type="button">接続する</button>
+        <button class="btn" id="inGen" type="button">コードを自動生成</button>
+        <button class="btn" id="inDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="inLamp"></span><span id="inStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== 裏切り雀のつづら ===== -->
@@ -2002,29 +1994,7 @@ try{
         <li>賭金の上限は、両者の所持チップの少ない方まで。毎ラウンド役割交代、全6ラウンド。どちらかの軍資金が尽きたらその時点で決着です。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="tzModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="tzModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="tzOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホストです。宝石の隠し場所はハッシュで封印して送られ、探す側が選んだ後に開示・照合されるので後出しはできません。</p>
-      <div class="field">
-        <label for="tzUrl">中継サーバーURL（WebSocket）</label>
-        <input id="tzUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="tzRoom">ルームコード（合言葉）</label>
-        <input id="tzRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：tsuzura-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="tzConnect" type="button">接続する</button>
-        <button class="btn" id="tzGen" type="button">コードを自動生成</button>
-        <button class="btn" id="tzDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="tzLamp"></span><span id="tzStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="tzMsg">あなたは「隠す側（ハイド）」。賭金を選んで、宝石を隠す箱をタップしてね。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">軍資金（チップ）</div></div><div class="score" id="tzYouChips">1000</div></div>
@@ -2051,6 +2021,27 @@ try{
       </div>
     </div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="tzLog"><div>対戦開始！ 軍資金は各自1000チップ。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="tzModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="tzModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="tzOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="tzUrl">中継サーバーURL（WebSocket）</label>
+        <input id="tzUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="tzRoom">ルームコード（合言葉）</label>
+        <input id="tzRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：tsuzura-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="tzConnect" type="button">接続する</button>
+        <button class="btn" id="tzGen" type="button">コードを自動生成</button>
+        <button class="btn" id="tzDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="tzLamp"></span><span id="tzStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== 気分屋の金庫 ===== -->
@@ -2067,29 +2058,7 @@ try{
         <li>先に5面すべて開けてハートを取り出した方の勝ちです。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="sfModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="sfModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="sfOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホストで、先攻です。仕掛けた当たりの位置は相手へ送りません。各開錠は、仕掛けた本人が当たり／外れだけを返して判定します。</p>
-      <div class="field">
-        <label for="sfUrl">中継サーバーURL（WebSocket）</label>
-        <input id="sfUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="sfRoom">ルームコード（合言葉）</label>
-        <input id="sfRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：safe-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="sfConnect" type="button">接続する</button>
-        <button class="btn" id="sfGen" type="button">コードを自動生成</button>
-        <button class="btn" id="sfDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="sfLamp"></span><span id="sfStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="sfMsg">まず、相手の金庫に仕掛ける「当たり」の鍵穴を決めよう。各面に最低1つタップしてね。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">開けた面</div></div><div class="score" id="sfYouFace">0<span style="font-size:16px;"> / 5</span></div></div>
@@ -2111,6 +2080,27 @@ try{
     </div>
     <div class="row" style="margin-top:12px;"><button class="btn" id="sfResetBtn" type="button">最初からやり直す</button></div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="sfLog"><div>金庫の仕掛けから始めよう。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="sfModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="sfModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="sfOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="sfUrl">中継サーバーURL（WebSocket）</label>
+        <input id="sfUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="sfRoom">ルームコード（合言葉）</label>
+        <input id="sfRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：safe-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="sfConnect" type="button">接続する</button>
+        <button class="btn" id="sfGen" type="button">コードを自動生成</button>
+        <button class="btn" id="sfDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="sfLamp"></span><span id="sfStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== 金貨の魔人 ===== -->
@@ -2127,29 +2117,7 @@ try{
         <li>金貨は各100枚から開始。3ラウンド終了時に金貨が多い方の勝ちです。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="gnModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="gnModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="gnOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。出すカードはハッシュで封印し合い、両方そろってから開示する同時出し方式です。</p>
-      <div class="field">
-        <label for="gnUrl">中継サーバーURL（WebSocket）</label>
-        <input id="gnUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="gnRoom">ルームコード（合言葉）</label>
-        <input id="gnRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：genie-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="gnConnect" type="button">接続する</button>
-        <button class="btn" id="gnGen" type="button">コードを自動生成</button>
-        <button class="btn" id="gnDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="gnLamp"></span><span id="gnStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="gnMsg">出すカードを1枚選んでね。同時に公開されます。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">金貨</div></div><div class="score" id="gnYouCoins">100</div></div>
@@ -2164,6 +2132,27 @@ try{
     </div>
     <div class="row" style="margin-top:12px;"><button class="btn" id="gnResetBtn" type="button">最初からやり直す</button></div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="gnLog"><div>対戦開始！ 金貨は各自100枚。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="gnModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="gnModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="gnOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="gnUrl">中継サーバーURL（WebSocket）</label>
+        <input id="gnUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="gnRoom">ルームコード（合言葉）</label>
+        <input id="gnRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：genie-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="gnConnect" type="button">接続する</button>
+        <button class="btn" id="gnGen" type="button">コードを自動生成</button>
+        <button class="btn" id="gnDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="gnLamp"></span><span id="gnStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== ESPカード当て ===== -->
@@ -2180,29 +2169,7 @@ try{
         <li>役割交代して全6ラウンド（各3回ずつ出題）。合計得点が多い方の勝ちです。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="esModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="esModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="esOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホストです。出題の並びはハッシュで封印され、解答が届いてから開示・照合されます。</p>
-      <div class="field">
-        <label for="esUrl">中継サーバーURL（WebSocket）</label>
-        <input id="esUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="esRoom">ルームコード（合言葉）</label>
-        <input id="esRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：esp-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="esConnect" type="button">接続する</button>
-        <button class="btn" id="esGen" type="button">コードを自動生成</button>
-        <button class="btn" id="esDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="esLamp"></span><span id="esStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="esMsg">あなたは出題側。記号を5つタップして、好きな順序で並べてね。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">得点</div></div><div class="score" id="esYouScore">0</div></div>
@@ -2226,6 +2193,27 @@ try{
     </div>
     <div class="row" style="margin-top:12px;"><button class="btn" id="esResetBtn" type="button">最初からやり直す</button></div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="esLog"><div>対戦開始！ 出題と解答を交互に担当します。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="esModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="esModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="esOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="esUrl">中継サーバーURL（WebSocket）</label>
+        <input id="esUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="esRoom">ルームコード（合言葉）</label>
+        <input id="esRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：esp-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="esConnect" type="button">接続する</button>
+        <button class="btn" id="esGen" type="button">コードを自動生成</button>
+        <button class="btn" id="esDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="esLamp"></span><span id="esStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== 極限ババ抜き ===== -->
@@ -2243,29 +2231,7 @@ try{
         <li>ラウンドを繰り返し、先に5勝した方の勝ちです。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="bbModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="bbModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="bbOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。配布と判定はホストが管理し、ゲストには自分の手札だけが送られます（相手の手札の中身は見えません）。</p>
-      <div class="field">
-        <label for="bbUrl">中継サーバーURL（WebSocket）</label>
-        <input id="bbUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="bbRoom">ルームコード（合言葉）</label>
-        <input id="bbRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：baba-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="bbConnect" type="button">接続する</button>
-        <button class="btn" id="bbGen" type="button">コードを自動生成</button>
-        <button class="btn" id="bbDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="bbLamp"></span><span id="bbStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="bbMsg">カードが配られました。</div>
     <div class="baba-fx" id="bbFx" hidden><div class="baba-fx-card" id="bbFxCard"><div class="fx-main" id="bbFxMain"></div><div class="fx-sub" id="bbFxSub"></div></div></div>
     <div class="confetti-wrap" id="bbConfetti" aria-hidden="true"></div>
@@ -2286,6 +2252,27 @@ try{
       </div>
     </div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="bbLog"><div>対戦開始！ 先に5勝した方の勝ち。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="bbModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="bbModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="bbOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="bbUrl">中継サーバーURL（WebSocket）</label>
+        <input id="bbUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="bbRoom">ルームコード（合言葉）</label>
+        <input id="bbRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：baba-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="bbConnect" type="button">接続する</button>
+        <button class="btn" id="bbGen" type="button">コードを自動生成</button>
+        <button class="btn" id="bbDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="bbLamp"></span><span id="bbStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== 静寂のレコード ===== -->
@@ -2302,29 +2289,7 @@ try{
         <li>役割を交代しながら繰り返し、累計ダメージが8点に達した方が負けです。セット側の並びは相手に見えません。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="siModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="siModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="siOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホストで、R1はホストがセット側です。レコードの並びはハッシュで封印され、相手が選んだ後に開示・照合されるので、並びは相手に見えません。</p>
-      <div class="field">
-        <label for="siUrl">中継サーバーURL（WebSocket）</label>
-        <input id="siUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="siRoom">ルームコード（合言葉）</label>
-        <input id="siRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：silence-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="siConnect" type="button">接続する</button>
-        <button class="btn" id="siGen" type="button">コードを自動生成</button>
-        <button class="btn" id="siDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="siLamp"></span><span id="siStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="siMsg">あなたはセット側。レコードの並びを決めてね。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">ダメージ（8で敗北）</div></div><div class="score" id="siYouDmg">0</div></div>
@@ -2356,6 +2321,27 @@ try{
       <div class="row" style="margin-top:12px;"><button class="btn" id="siResetBtn" type="button">最初からやり直す</button></div>
     </div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="siLog"><div>対戦開始！ ダメージ8点で敗北です。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="siModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="siModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="siOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="siUrl">中継サーバーURL（WebSocket）</label>
+        <input id="siUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="siRoom">ルームコード（合言葉）</label>
+        <input id="siRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：silence-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="siConnect" type="button">接続する</button>
+        <button class="btn" id="siGen" type="button">コードを自動生成</button>
+        <button class="btn" id="siDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="siLamp"></span><span id="siStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== ダイスポーカー・エース ===== -->
@@ -2375,29 +2361,7 @@ try{
         <li>全5ゲーム行い、最終チップ数が多い方の勝ちです。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="dpModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="dpModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="dpOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホストで、ダイスの配布と先手アクションを担当します。ダイスの出目は全公開です。</p>
-      <div class="field">
-        <label for="dpUrl">中継サーバーURL（WebSocket）</label>
-        <input id="dpUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="dpRoom">ルームコード（合言葉）</label>
-        <input id="dpRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：dice-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="dpConnect" type="button">接続する</button>
-        <button class="btn" id="dpGen" type="button">コードを自動生成</button>
-        <button class="btn" id="dpDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="dpLamp"></span><span id="dpStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="dpMsg">場代を払ってダイスを振ります。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">チップ</div></div><div class="score" id="dpYouChips">100</div></div>
@@ -2429,6 +2393,27 @@ try{
       </div>
     </div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="dpLog"><div>対戦開始！ チップは各自100枚、全5ゲーム。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="dpModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="dpModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="dpOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="dpUrl">中継サーバーURL（WebSocket）</label>
+        <input id="dpUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="dpRoom">ルームコード（合言葉）</label>
+        <input id="dpRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：dice-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="dpConnect" type="button">接続する</button>
+        <button class="btn" id="dpGen" type="button">コードを自動生成</button>
+        <button class="btn" id="dpDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="dpLamp"></span><span id="dpStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== 城攻め合戦 ===== -->
@@ -2446,29 +2431,7 @@ try{
         <li>勝ちラウンド数が多い方が勝ち。同数なら総ポイントで判定します。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="ctModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="ctModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="ctOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。配置はハッシュで封印し合い、両者が確定してから同時公開するので後出しはできません。配置は公開まで相手に見えません。</p>
-      <div class="field">
-        <label for="ctUrl">中継サーバーURL（WebSocket）</label>
-        <input id="ctUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="ctRoom">ルームコード（合言葉）</label>
-        <input id="ctRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：castle-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="ctConnect" type="button">接続する</button>
-        <button class="btn" id="ctGen" type="button">コードを自動生成</button>
-        <button class="btn" id="ctDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="ctLamp"></span><span id="ctStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="ctMsg">兵士を北門・南門に割り振ってね。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">勝ちラウンド</div></div><div class="score" id="ctYouRW">0</div></div>
@@ -2488,6 +2451,27 @@ try{
       </div>
     </div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="ctLog"><div>対戦開始！ 全4ラウンド（各ラウンド攻守1戦ずつ）。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="ctModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="ctModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="ctOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="ctUrl">中継サーバーURL（WebSocket）</label>
+        <input id="ctUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="ctRoom">ルームコード（合言葉）</label>
+        <input id="ctRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：castle-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="ctConnect" type="button">接続する</button>
+        <button class="btn" id="ctGen" type="button">コードを自動生成</button>
+        <button class="btn" id="ctDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="ctLamp"></span><span id="ctStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== 生か死かルーレット ===== -->
@@ -2505,29 +2489,7 @@ try{
         <li>チップ各1000枚開始。どちらかが破産するか、10ラウンド終了時点でチップが多い方の勝ちです。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="rlModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="rlModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="rlOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホストで、剣の配置を作ります。配置はハッシュで封印され、両者のベットが確定してから開示・照合されます。ベット（番号と金額）もハッシュで同時封印します。</p>
-      <div class="field">
-        <label for="rlUrl">中継サーバーURL（WebSocket）</label>
-        <input id="rlUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="rlRoom">ルームコード（合言葉）</label>
-        <input id="rlRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：roulette-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="rlConnect" type="button">接続する</button>
-        <button class="btn" id="rlGen" type="button">コードを自動生成</button>
-        <button class="btn" id="rlDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="rlLamp"></span><span id="rlStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="rlMsg">番号と賭け金を選んでベットしてね。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">チップ</div></div><div class="score" id="rlYouChips">1000</div></div>
@@ -2551,6 +2513,27 @@ try{
       </div>
     </div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="rlLog"><div>対戦開始！ チップは各自1000枚。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="rlModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="rlModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="rlOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="rlUrl">中継サーバーURL（WebSocket）</label>
+        <input id="rlUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="rlRoom">ルームコード（合言葉）</label>
+        <input id="rlRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：roulette-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="rlConnect" type="button">接続する</button>
+        <button class="btn" id="rlGen" type="button">コードを自動生成</button>
+        <button class="btn" id="rlDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="rlLamp"></span><span id="rlStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== 強弱選択ポーカー ===== -->
@@ -2568,29 +2551,7 @@ try{
         <li>選択後にショーダウンし、勝者がポットを獲得。チップ各1000枚、どちらかが破産するか10ハンド終了時点でチップが多い方の勝ちです。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="cpModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="cpModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="cpOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。先に接続した人がホストで、山札と配布を管理します。相手の手札はショーダウンまで送られません。</p>
-      <div class="field">
-        <label for="cpUrl">中継サーバーURL（WebSocket）</label>
-        <input id="cpUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="cpRoom">ルームコード（合言葉）</label>
-        <input id="cpRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：choice-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="cpConnect" type="button">接続する</button>
-        <button class="btn" id="cpGen" type="button">コードを自動生成</button>
-        <button class="btn" id="cpDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="cpLamp"></span><span id="cpStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="cpMsg">カードが配られました。交換するカードを選んでね。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">チップ</div></div><div class="score" id="cpYouChips">1000</div></div>
@@ -2636,6 +2597,27 @@ try{
       </div>
     </div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="cpLog"><div>対戦開始！ チップは各自1000枚。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="cpModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="cpModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="cpOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="cpUrl">中継サーバーURL（WebSocket）</label>
+        <input id="cpUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="cpRoom">ルームコード（合言葉）</label>
+        <input id="cpRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：choice-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="cpConnect" type="button">接続する</button>
+        <button class="btn" id="cpGen" type="button">コードを自動生成</button>
+        <button class="btn" id="cpDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="cpLamp"></span><span id="cpStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== ババ抜き（通常版） ===== -->
@@ -2650,39 +2632,17 @@ try{
         <li>ジョーカー1枚入りの53枚を2人で分け、同じ数字のペアができたら捨てます。</li>
         <li>手番のプレイヤーは相手の手札から1枚引き、ペアができたら捨てます。手札が0枚になった方の勝ち（上がり）です。</li>
         <li>最後までジョーカーを持っていた方が負け。自分の手札は「シャッフル」で並び替えでき、ジョーカーの位置を隠す心理戦ができます。</li>
-        <li>ラウンドを繰り返し、先に3勝した方の勝ちです。</li>
+        <li>1回勝負です。その1回で勝敗が決まります。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="omModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="omModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="omOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。配布と判定はホストが管理し、ゲストには自分の手札だけが送られます（相手の手札の中身は見えません）。</p>
-      <div class="field">
-        <label for="omUrl">中継サーバーURL（WebSocket）</label>
-        <input id="omUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="omRoom">ルームコード（合言葉）</label>
-        <input id="omRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：oldmaid-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="omConnect" type="button">接続する</button>
-        <button class="btn" id="omGen" type="button">コードを自動生成</button>
-        <button class="btn" id="omDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="omLamp"></span><span id="omStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="omMsg">カードが配られました。</div>
     <div class="baba-fx" id="omFx" hidden><div class="baba-fx-card" id="omFxCard"><div class="fx-main" id="omFxMain"></div><div class="fx-sub" id="omFxSub"></div></div></div>
     <div class="confetti-wrap" id="omConfetti" aria-hidden="true"></div>
     <div class="scoreboard" style="margin-top:12px;">
-      <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">勝ち数</div></div><div class="score" id="omYouWins">0</div></div>
-      <div class="mid"><div class="to">先に3勝</div><div class="state" id="omTurn">-</div></div>
-      <div class="side p2"><span class="dot blue"></span><div class="who"><div class="name" id="omOppName">CPU</div><div class="role">勝ち数</div></div><div class="score" id="omOppWins">0</div></div>
+      <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">結果</div></div><div class="score" id="omYouWins">—</div></div>
+      <div class="mid"><div class="to">1回勝負</div><div class="state" id="omTurn">-</div></div>
+      <div class="side p2"><span class="dot blue"></span><div class="who"><div class="name" id="omOppName">CPU</div><div class="role">結果</div></div><div class="score" id="omOppWins">—</div></div>
     </div>
     <div class="tbl">
       <div class="tbl-plate opp" id="omPlateOpp"><span class="avatar opp" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff"><circle cx="12" cy="7.6" r="4.1"/><path d="M3.5 21.5c.8-4.3 4.2-6.6 8.5-6.6s7.7 2.3 8.5 6.6z"/></svg></span><span class="p-name" id="omOppName2">CPU</span><span class="p-sub">手札 <span id="omOppCount">0</span>枚</span></div>
@@ -2698,11 +2658,32 @@ try{
       <div class="tbl-plate you" id="omPlateYou"><span class="avatar you" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff"><circle cx="12" cy="7.6" r="4.1"/><path d="M3.5 21.5c.8-4.3 4.2-6.6 8.5-6.6s7.7 2.3 8.5 6.6z"/></svg></span><span class="p-name">あなた</span><span class="p-sub">手札 <span id="omYouCount">0</span>枚</span></div>
       <div class="row tbl-btns">
         <button class="btn" id="omShuffleBtn" type="button">🔀 自分の手札をシャッフル</button>
-        <button class="btn primary" id="omNextBtn" type="button" hidden>次のラウンドへ →</button>
+        <button class="btn primary" id="omNextBtn" type="button" hidden>もう一戦する →</button>
         <button class="btn" id="omResetBtn" type="button">最初からやり直す</button>
       </div>
     </div>
-    <section class="block"><h2>戦況ログ</h2><div class="glog" id="omLog"><div>対戦開始！ 先に3勝した方の勝ち。</div></div></section>
+    <section class="block"><h2>戦況ログ</h2><div class="glog" id="omLog"><div>対戦開始！ 1回勝負です。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="omModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="omModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="omOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="omUrl">中継サーバーURL（WebSocket）</label>
+        <input id="omUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="omRoom">ルームコード（合言葉）</label>
+        <input id="omRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：oldmaid-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="omConnect" type="button">接続する</button>
+        <button class="btn" id="omGen" type="button">コードを自動生成</button>
+        <button class="btn" id="omDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="omLamp"></span><span id="omStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== スピード ===== -->
@@ -2720,29 +2701,7 @@ try{
         <li>先に手札＋山札を全部なくした方の勝ち。山札が尽きて両者動けない場合は、残り枚数の少ない方の勝ちです。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="spModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="spModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="spOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。判定はホストが管理し、同時に出した場合は先にホストへ届いた方が有効です。相手の手札の中身は見えません（枚数だけ表示）。</p>
-      <div class="field">
-        <label for="spUrl">中継サーバーURL（WebSocket）</label>
-        <input id="spUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="spRoom">ルームコード（合言葉）</label>
-        <input id="spRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：speed-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="spConnect" type="button">接続する</button>
-        <button class="btn" id="spGen" type="button">コードを自動生成</button>
-        <button class="btn" id="spDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="spLamp"></span><span id="spStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="spMsg">手札のカードを選んで、場の山に重ねよう。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">勝ち数</div></div><div class="score" id="spYouWins">0</div></div>
@@ -2764,6 +2723,27 @@ try{
       </div>
     </div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="spLog"><div>対戦開始！ 先に手札＋山札を全部なくした方の勝ち。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="spModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="spModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="spOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="spUrl">中継サーバーURL（WebSocket）</label>
+        <input id="spUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="spRoom">ルームコード（合言葉）</label>
+        <input id="spRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：speed-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="spConnect" type="button">接続する</button>
+        <button class="btn" id="spGen" type="button">コードを自動生成</button>
+        <button class="btn" id="spDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="spLamp"></span><span id="spStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== ブラックジャック ===== -->
@@ -2781,29 +2761,7 @@ try{
         <li>チップ各1000枚で全10ラウンド。途中で破産（チップ10未満）したらその時点で決着し、チップの多い方の勝ちです。オンラインでは各自がディーラーと勝負します。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="bjModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="bjModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="bjOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。ディーラーと判定はホストが管理します。各自が自分の手でディーラーと勝負し、チップの増減で競います。ラウンド中、相手の手札の中身は見えません（精算時に公開）。</p>
-      <div class="field">
-        <label for="bjUrl">中継サーバーURL（WebSocket）</label>
-        <input id="bjUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="bjRoom">ルームコード（合言葉）</label>
-        <input id="bjRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：bj-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="bjConnect" type="button">接続する</button>
-        <button class="btn" id="bjGen" type="button">コードを自動生成</button>
-        <button class="btn" id="bjDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="bjLamp"></span><span id="bjStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="bjMsg">ベットしてラウンドを始めよう。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">チップ</div></div><div class="score" id="bjYouChips">1000</div></div>
@@ -2842,6 +2800,27 @@ try{
       </div>
     </div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="bjLog"><div>対戦開始！ チップは各自1000枚。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="bjModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="bjModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="bjOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="bjUrl">中継サーバーURL（WebSocket）</label>
+        <input id="bjUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="bjRoom">ルームコード（合言葉）</label>
+        <input id="bjRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：bj-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="bjConnect" type="button">接続する</button>
+        <button class="btn" id="bjGen" type="button">コードを自動生成</button>
+        <button class="btn" id="bjDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="bjLamp"></span><span id="bjStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== カラーワン ===== -->
@@ -2853,41 +2832,19 @@ try{
     </div>
     <div class="rules-panel" id="rules-colorone" hidden>
       <div class="card"><ul>
-        <li>手札7枚。場のカードと「色」か「数字・記号」が合うカードを出せます。出せなければ山札から1枚引き、引いたカードが出せるならそのまま出せます。</li>
+        <li>手札7枚。場のカードと「色」か「数字・記号」が合うカードを出せます。自分の番で出せるカードが1枚もないときは、自動で山札から1枚引きます（ボタン操作は不要）。引いたカードが出せるならそのまま出せます。</li>
         <li>スキップ／リバース（2人対戦ではスキップ扱い）でもう一度自分の番、ドロー2は相手が2枚引いてもう一度自分の番、ワイルドは好きな色に変更、ワイルドドロー4は相手が4枚引いて色も変更できます。</li>
         <li><b>ドローの積み重ね：</b>ドロー2を受けた側は、自分もドロー2を持っていれば重ねて返せます（ドロー2の上にはワイルドドロー4も重ねられます）。ワイルドドロー4の上に重ねられるのはワイルドドロー4だけです。返せない・返さない場合は、累計分（例：+2＋+2＝4枚）を引いて通常の進行に戻ります。</li>
         <li>手札が残り1枚になるときは「ワン！」ボタンで宣言が必要。宣言のタイミングではボタンが点滅します。出してしまった後でも、点滅している間は押せば宣言になります。宣言しないまま相手に指摘されると2枚引きます。</li>
-        <li>先に手札をなくした方がラウンド勝利。先に3勝した方の勝ちです。</li>
+        <li>先に手札をなくした方の勝ちです。1回勝負です。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="coModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="coModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="coOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。配布と判定はホストが管理し、ゲストには自分の手札だけが送られます（相手の手札の中身は見えません）。</p>
-      <div class="field">
-        <label for="coUrl">中継サーバーURL（WebSocket）</label>
-        <input id="coUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="coRoom">ルームコード（合言葉）</label>
-        <input id="coRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：color-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="coConnect" type="button">接続する</button>
-        <button class="btn" id="coGen" type="button">コードを自動生成</button>
-        <button class="btn" id="coDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="coLamp"></span><span id="coStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="coMsg">カードが配られました。</div>
     <div class="scoreboard" style="margin-top:12px;">
-      <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">勝ち数</div></div><div class="score" id="coYouWins">0</div></div>
-      <div class="mid"><div class="to">先に3勝</div><div class="state" id="coTurn">-</div></div>
-      <div class="side p2"><span class="dot blue"></span><div class="who"><div class="name" id="coOppName">CPU</div><div class="role">勝ち数</div></div><div class="score" id="coOppWins">0</div></div>
+      <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">結果</div></div><div class="score" id="coYouWins">—</div></div>
+      <div class="mid"><div class="to">1回勝負</div><div class="state" id="coTurn">-</div></div>
+      <div class="side p2"><span class="dot blue"></span><div class="who"><div class="name" id="coOppName">CPU</div><div class="role">結果</div></div><div class="score" id="coOppWins">—</div></div>
     </div>
     <div class="tbl">
       <div class="tbl-plate opp" id="coPlateOpp"><span class="avatar opp" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff"><circle cx="12" cy="7.6" r="4.1"/><path d="M3.5 21.5c.8-4.3 4.2-6.6 8.5-6.6s7.7 2.3 8.5 6.6z"/></svg></span><span class="p-name" id="coOppName2">CPU</span><span class="p-sub">手札 <span id="coOppCount">7</span>枚</span><span class="p-one" id="coOppOne"></span></div>
@@ -2914,11 +2871,32 @@ try{
         <button class="btn" id="coDrawBtn" type="button">山札から引く</button>
         <button class="btn" id="coPassBtn" type="button" hidden>パス</button>
         <button class="btn" id="coAccuseBtn" type="button" hidden>ワン！忘れを指摘</button>
-        <button class="btn primary" id="coNextBtn" type="button" hidden>次のラウンドへ →</button>
+        <button class="btn primary" id="coNextBtn" type="button" hidden>もう一戦する →</button>
         <button class="btn" id="coResetBtn" type="button">最初からやり直す</button>
       </div>
     </div>
-    <section class="block"><h2>戦況ログ</h2><div class="glog" id="coLog"><div>対戦開始！ 先に3勝した方の勝ち。</div></div></section>
+    <section class="block"><h2>戦況ログ</h2><div class="glog" id="coLog"><div>対戦開始！ 1回勝負です。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="coModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="coModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="coOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="coUrl">中継サーバーURL（WebSocket）</label>
+        <input id="coUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="coRoom">ルームコード（合言葉）</label>
+        <input id="coRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：color-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="coConnect" type="button">接続する</button>
+        <button class="btn" id="coGen" type="button">コードを自動生成</button>
+        <button class="btn" id="coDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="coLamp"></span><span id="coStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== ハイ＆ロー ===== -->
@@ -2936,29 +2914,7 @@ try{
         <li>番は交互。全10ラウンドか、どちらかが破産（チップ10未満）で決着し、チップの多い方の勝ちです。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="hlModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="hlModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="hlOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。山札と判定はホストが管理し、自分の番を交互に行ってチップの増減で競います。場のカードは全公開なので、隠し情報はありません。</p>
-      <div class="field">
-        <label for="hlUrl">中継サーバーURL（WebSocket）</label>
-        <input id="hlUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="hlRoom">ルームコード（合言葉）</label>
-        <input id="hlRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：hilo-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="hlConnect" type="button">接続する</button>
-        <button class="btn" id="hlGen" type="button">コードを自動生成</button>
-        <button class="btn" id="hlDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="hlLamp"></span><span id="hlStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="hlMsg">ベットしてラウンドを始めよう。</div>
     <div class="scoreboard" style="margin-top:12px;">
       <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">チップ</div></div><div class="score" id="hlYouChips">1000</div></div>
@@ -2993,6 +2949,27 @@ try{
       </div>
     </div>
     <section class="block"><h2>戦況ログ</h2><div class="glog" id="hlLog"><div>対戦開始！ チップは各自1000枚。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="hlModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="hlModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="hlOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="hlUrl">中継サーバーURL（WebSocket）</label>
+        <input id="hlUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="hlRoom">ルームコード（合言葉）</label>
+        <input id="hlRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：hilo-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="hlConnect" type="button">接続する</button>
+        <button class="btn" id="hlGen" type="button">コードを自動生成</button>
+        <button class="btn" id="hlDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="hlLamp"></span><span id="hlStatus">未接続</span></div>
+    </div>
   </div>
 
   <!-- ===== 七並べ ===== -->
@@ -3007,16 +2984,39 @@ try{
         <li>52枚を2人で分け合い（26枚ずつ）、手札の7は最初に自動で場へ並びます。</li>
         <li>自分の番に、場に並んだカードの隣り合う数字（同じマーク）を1枚出せます。出せるカードが光ります。</li>
         <li>出せないとき（あえて温存したいときも）はパス。パスは3回までで、4回目のパスで脱落＝そのラウンドは負けです。</li>
-        <li>先に手札をなくした方がラウンド勝利。ラウンドを繰り返し、先に3勝した方の勝ちです。</li>
+        <li>先に手札をなくした方の勝ちです。1回勝負です。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
+    
+    <div class="lf-msg" id="snMsg">カードが配られました。</div>
+    <div class="scoreboard" style="margin-top:12px;">
+      <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">結果</div></div><div class="score" id="snYouWins">—</div></div>
+      <div class="mid"><div class="to">1回勝負</div><div class="state" id="snTurn">-</div></div>
+      <div class="side p2"><span class="dot blue"></span><div class="who"><div class="name" id="snOppName">CPU</div><div class="role">結果</div></div><div class="score" id="snOppWins">—</div></div>
+    </div>
+    <div class="tbl">
+      <div class="tbl-plate opp" id="snPlateOpp"><span class="avatar opp" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff"><circle cx="12" cy="7.6" r="4.1"/><path d="M3.5 21.5c.8-4.3 4.2-6.6 8.5-6.6s7.7 2.3 8.5 6.6z"/></svg></span><span class="p-name" id="snOppName2">CPU</span><span class="p-sub">手札 <span id="snOppCount">0</span>枚／パス <span id="snOppPass">0</span>/3</span></div>
+      <div class="tbl-fan opp" id="snOppCards"></div>
+      <div class="tbl-mid">
+        <div class="tbl-cap" style="margin:0 0 2px;">場（金の枠は次に出せる場所）</div>
+        <div class="sn-board" id="snBoard"></div>
+      </div>
+      <p class="tbl-hint">光っているカードが出せます</p>
+      <div class="tbl-fan you" id="snYouCards"></div>
+      <div class="tbl-plate you" id="snPlateYou"><span class="avatar you" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff"><circle cx="12" cy="7.6" r="4.1"/><path d="M3.5 21.5c.8-4.3 4.2-6.6 8.5-6.6s7.7 2.3 8.5 6.6z"/></svg></span><span class="p-name">あなた</span><span class="p-sub">手札 <span id="snYouCount">0</span>枚／パス <span id="snYouPass">0</span>/3</span></div>
+      <div class="row tbl-btns">
+        <button class="btn" id="snPassBtn" type="button">パスする</button>
+        <button class="btn primary" id="snNextBtn" type="button" hidden>もう一戦する →</button>
+        <button class="btn" id="snResetBtn" type="button">最初からやり直す</button>
+      </div>
+    </div>
+    <section class="block"><h2>戦況ログ</h2><div class="glog" id="snLog"><div>対戦開始！ 1回勝負です。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
       <button type="button" id="snModeCpu" class="on">CPU対戦</button>
       <button type="button" id="snModeOnline">オンライン対戦</button>
     </div>
-    <div class="panel" id="snOnlinePanel" hidden style="margin-bottom:12px;">
+    <div class="panel" id="snOnlinePanel" hidden style="margin-top:12px;">
       <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。配布と判定はホストが管理し、ゲストには自分の手札だけが送られます（相手の手札の中身は見えません）。</p>
       <div class="field">
         <label for="snUrl">中継サーバーURL（WebSocket）</label>
         <input id="snUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
@@ -3031,38 +3031,14 @@ try{
         <button class="btn" id="snDisconnect" type="button" disabled>切断</button>
       </div>
       <div class="status"><span class="lamp" id="snLamp"></span><span id="snStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
     </div>
-    <div class="lf-msg" id="snMsg">カードが配られました。</div>
-    <div class="scoreboard" style="margin-top:12px;">
-      <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">勝ち数</div></div><div class="score" id="snYouWins">0</div></div>
-      <div class="mid"><div class="to">先に3勝</div><div class="state" id="snTurn">-</div></div>
-      <div class="side p2"><span class="dot blue"></span><div class="who"><div class="name" id="snOppName">CPU</div><div class="role">勝ち数</div></div><div class="score" id="snOppWins">0</div></div>
-    </div>
-    <div class="tbl">
-      <div class="tbl-plate opp" id="snPlateOpp"><span class="avatar opp" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff"><circle cx="12" cy="7.6" r="4.1"/><path d="M3.5 21.5c.8-4.3 4.2-6.6 8.5-6.6s7.7 2.3 8.5 6.6z"/></svg></span><span class="p-name" id="snOppName2">CPU</span><span class="p-sub">手札 <span id="snOppCount">0</span>枚／パス <span id="snOppPass">0</span>/3</span></div>
-      <div class="tbl-fan opp" id="snOppCards"></div>
-      <div class="tbl-mid">
-        <div class="tbl-cap" style="margin:0 0 2px;">場（金の枠は次に出せる場所）</div>
-        <div class="sn-board" id="snBoard"></div>
-      </div>
-      <p class="tbl-hint">光っているカードが出せます</p>
-      <div class="tbl-fan you" id="snYouCards"></div>
-      <div class="tbl-plate you" id="snPlateYou"><span class="avatar you" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff"><circle cx="12" cy="7.6" r="4.1"/><path d="M3.5 21.5c.8-4.3 4.2-6.6 8.5-6.6s7.7 2.3 8.5 6.6z"/></svg></span><span class="p-name">あなた</span><span class="p-sub">手札 <span id="snYouCount">0</span>枚／パス <span id="snYouPass">0</span>/3</span></div>
-      <div class="row tbl-btns">
-        <button class="btn" id="snPassBtn" type="button">パスする</button>
-        <button class="btn primary" id="snNextBtn" type="button" hidden>次のラウンドへ →</button>
-        <button class="btn" id="snResetBtn" type="button">最初からやり直す</button>
-      </div>
-    </div>
-    <section class="block"><h2>戦況ログ</h2><div class="glog" id="snLog"><div>対戦開始！ 先に3勝した方の勝ち。</div></div></section>
   </div>
 
   <!-- ===== 大富豪 ===== -->
   <div id="view-daifugo" hidden>
     <div class="back-bar"><button class="back-btn" type="button" data-back>← ゲーム一覧へ</button></div>
     <div class="game-head">
-      <h1 class="game-title">大富豪（2人用）</h1>
+      <h1 class="game-title">大富豪</h1>
       <button class="rules-toggle" type="button" data-rules-btn aria-expanded="false" aria-controls="rules-daifugo">ルール<span class="chev" aria-hidden="true"></span></button>
     </div>
     <div class="rules-panel" id="rules-daifugo" hidden>
@@ -3070,37 +3046,15 @@ try{
         <li>3〜6を抜いた36枚＋ジョーカー2枚（赤・黒）の38枚で対戦。1人16枚ずつ配り、残り6枚は山札です。強さは 7＜8＜…＜K＜A＜2＜黒ジョーカー＜赤ジョーカー。</li>
         <li><b>出し方は3通り：</b>①1枚出し ②同じ数字2〜4枚 ③3枚以上の連番（スート不問）。場と同じ組み合わせで、より強いものだけ出せます。ジョーカーは②③で好きなカードの代わりになります（連番では2の上にはつながりません）。</li>
         <li><b>革命：</b>同じ数字4枚（ジョーカー混じりOK）を出すと強さが逆転します（7が最強・2が最弱、ジョーカーはそのまま最上位）。次の革命が起きるまで続きます。</li>
-        <li><b>パス：</b>パスすると場が流れ、山札が残っていれば1枚引きます。次は最後にカードを出した人が好きなカードを出せます。出せるカードが1枚もないときは自動でパスして場が流れます。自分の番では、今出せるカードが光ります。先に手札をなくした方がラウンド勝利、先に3勝した方の勝ちです。</li>
+        <li><b>パス：</b>パスすると場が流れ、山札が残っていれば1枚引きます。次は最後にカードを出した人が好きなカードを出せます。出せるカードが1枚もないときは自動でパスして場が流れます。自分の番では、今出せるカードが光ります。先に手札をなくした方の勝ちです（1回勝負）。</li>
       </ul></div>
     </div>
-    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-bottom:12px;">
-      <button type="button" id="dfModeCpu" class="on">CPU対戦</button>
-      <button type="button" id="dfModeOnline">オンライン対戦</button>
-    </div>
-    <div class="panel" id="dfOnlinePanel" hidden style="margin-bottom:12px;">
-      <h2>オンライン対戦</h2>
-      <p>2人とも同じサーバーURLとルームコードで接続すると対戦できます。配布と判定はホストが管理し、ゲストには自分の手札だけが送られます（相手の手札の中身は見えません）。</p>
-      <div class="field">
-        <label for="dfUrl">中継サーバーURL（WebSocket）</label>
-        <input id="dfUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
-      </div>
-      <div class="field">
-        <label for="dfRoom">ルームコード（合言葉）</label>
-        <input id="dfRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：daifugo-1234" />
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn primary" id="dfConnect" type="button">接続する</button>
-        <button class="btn" id="dfGen" type="button">コードを自動生成</button>
-        <button class="btn" id="dfDisconnect" type="button" disabled>切断</button>
-      </div>
-      <div class="status"><span class="lamp" id="dfLamp"></span><span id="dfStatus">未接続</span></div>
-      <p class="hint">中継サーバーは、パソコンなどで動かしているWebSocketサーバーのURLを入力してください。無料枠のサーバーは放置するとスリープし、最初の接続に30〜60秒かかることがあります。</p>
-    </div>
+    
     <div class="lf-msg" id="dfMsg">カードが配られました。</div>
     <div class="scoreboard" style="margin-top:12px;">
-      <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">勝ち数</div></div><div class="score" id="dfYouWins">0</div></div>
-      <div class="mid"><div class="to">先に3勝</div><div class="state" id="dfTurn">-</div></div>
-      <div class="side p2"><span class="dot blue"></span><div class="who"><div class="name" id="dfOppName">CPU</div><div class="role">勝ち数</div></div><div class="score" id="dfOppWins">0</div></div>
+      <div class="side p1"><span class="dot red"></span><div class="who"><div class="name">あなた</div><div class="role">結果</div></div><div class="score" id="dfYouWins">—</div></div>
+      <div class="mid"><div class="to">1回勝負</div><div class="state" id="dfTurn">-</div></div>
+      <div class="side p2"><span class="dot blue"></span><div class="who"><div class="name" id="dfOppName">CPU</div><div class="role">結果</div></div><div class="score" id="dfOppWins">—</div></div>
     </div>
     <div class="tbl">
       <div class="tbl-plate opp" id="dfPlateOpp"><span class="avatar opp" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff"><circle cx="12" cy="7.6" r="4.1"/><path d="M3.5 21.5c.8-4.3 4.2-6.6 8.5-6.6s7.7 2.3 8.5 6.6z"/></svg></span><span class="p-name" id="dfOppName2">CPU</span><span class="p-sub">手札 <span id="dfOppCount">0</span>枚</span></div>
@@ -3116,16 +3070,39 @@ try{
       <div class="row tbl-btns">
         <button class="btn primary" id="dfPlayBtn" type="button">選んだカードを出す</button>
         <button class="btn" id="dfPassBtn" type="button">パスする</button>
-        <button class="btn primary" id="dfNextBtn" type="button" hidden>次のラウンドへ →</button>
+        <button class="btn primary" id="dfNextBtn" type="button" hidden>もう一戦する →</button>
         <button class="btn" id="dfResetBtn" type="button">最初からやり直す</button>
       </div>
     </div>
-    <section class="block"><h2>戦況ログ</h2><div class="glog" id="dfLog"><div>対戦開始！ 先に3勝した方の勝ち。</div></div></section>
+    <section class="block"><h2>戦況ログ</h2><div class="glog" id="dfLog"><div>対戦開始！ 1回勝負です。</div></div></section>
+    <div class="seg" role="tablist" aria-label="対戦モード" style="margin-top:16px;">
+      <button type="button" id="dfModeCpu" class="on">CPU対戦</button>
+      <button type="button" id="dfModeOnline">オンライン対戦</button>
+    </div>
+    <div class="panel" id="dfOnlinePanel" hidden style="margin-top:12px;">
+      <h2>オンライン対戦</h2>
+      <div class="field">
+        <label for="dfUrl">中継サーバーURL（WebSocket）</label>
+        <input id="dfUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.onrender.com" />
+      </div>
+      <div class="field">
+        <label for="dfRoom">ルームコード（合言葉）</label>
+        <input id="dfRoom" type="text" autocomplete="off" spellcheck="false" placeholder="例：daifugo-1234" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="dfConnect" type="button">接続する</button>
+        <button class="btn" id="dfGen" type="button">コードを自動生成</button>
+        <button class="btn" id="dfDisconnect" type="button" disabled>切断</button>
+      </div>
+      <div class="status"><span class="lamp" id="dfLamp"></span><span id="dfStatus">未接続</span></div>
+    </div>
   </div>
 
 </div>
 
 <div class="baba-fx" id="gTurnFx" hidden style="z-index:390;"><div class="baba-fx-card" id="gTurnCard"><div class="fx-main" id="gTurnMain"></div><div class="fx-sub" id="gTurnSub"></div></div></div>
+<div class="baba-fx" id="gResultFx" hidden style="z-index:400;"><div class="baba-fx-card" id="gResultCard"><div class="fx-main" id="gResultMain"></div><div class="fx-sub" id="gResultSub"></div></div></div>
+<div class="confetti-wrap" id="gResultConfetti" aria-hidden="true"></div>
 <script>
 "use strict";
 /* ============ 基本設定 ============ */
@@ -3258,6 +3235,7 @@ function resetMallets(){
   mallets.bottom.vx = mallets.bottom.vy = mallets.top.vx = mallets.top.vy = 0;
 }
 function fullReset(){
+  __resetResultBanner('view-hockey');
   score.bottom = 0; score.top = 0; finished = false; waitTap = false;
   resetMallets(); resetPuck(Math.random() < .5 ? 'top' : 'bottom');
   updateScoreUI();
@@ -3668,6 +3646,7 @@ function goal(scorer){ // scorer: 得点した側
       'もう一度対戦'
     );
     setMatchState('試合終了');
+    if(mode !== 'local') __showResultBanner('view-hockey', iWon ? 'win' : 'lose', '最終スコア　上 ' + score.top + ' － ' + score.bottom + ' 下', 'hk|' + score.top + '-' + score.bottom);
     if(mode === 'online' && myRole === 'p1') sendState(true);
     return;
   }
@@ -3700,7 +3679,7 @@ function tryResumeAfterGoal(){
 /* ============ CPU ============ */
 function cpuThink(dt){
   var m = mallets.top;
-  var diff = parseFloat(document.getElementById('diff').value);
+  var diff = 0.8;
   var speed = 5.4 * diff;
   if(puck.y < H * 0.55 && puck.vy < 6){
     /* 攻め：パックの少し上を狙う */
@@ -3821,7 +3800,7 @@ function guestStep(dt){
       }
       if(waitTap && Math.hypot(puck.x - W/2, puck.y - H/2) > 46) waitTap = false; // ホストが再開した
     }
-    if(netState.fin){ finished = true; running = false; }
+    if(netState.fin && !finished){ finished = true; running = false; var hkIWon = (myRole === 'p2') ? (score.top >= WIN_SCORE) : (score.bottom >= WIN_SCORE); __showResultBanner('view-hockey', hkIWon ? 'win' : 'lose', '最終スコア　上 ' + score.top + ' － ' + score.bottom + ' 下', 'hk|' + score.top + '-' + score.bottom); }
   }
 }
 
@@ -3864,28 +3843,15 @@ function startGame(){
   fullReset();
   running = true; paused = false; finished = false;
   hideOverlay(); setMatchState('対戦中');
-  document.getElementById('pauseBtn').textContent = '一時停止';
   if(mode === 'online' && myRole === 'p1'){
     ws.send(JSON.stringify({ type:'start' }));
     sendState(true);
   }
 }
 ovBtn.addEventListener('click', startGame);
-document.getElementById('pauseBtn').addEventListener('click', function(){
-  if(!running) return;
-  paused = !paused;
-  this.textContent = paused ? '再開する' : '一時停止';
-  setMatchState(paused ? '一時停止中' : '対戦中');
-  if(paused) showOverlay('一時停止中', '再開ボタンで続けられます。', '再開する');
-  else hideOverlay();
-});
-document.getElementById('resetBtn').addEventListener('click', function(){
-  fullReset();
-  if(mode === 'online' && myRole === 'p1' && ws && ws.readyState === 1) sendState(true);
-});
 
 /* モード切替 */
-var segBtns = document.querySelectorAll('.seg button');
+var segBtns = document.querySelectorAll('#view-hockey .seg button');
 segBtns.forEach(function(b){
   b.addEventListener('click', function(){
     segBtns.forEach(function(x){ x.classList.remove('on'); });
@@ -3893,7 +3859,6 @@ segBtns.forEach(function(b){
     mode = b.dataset.mode;
     running = false; paused = false;
     document.getElementById('onlinePanel').hidden = mode !== 'online';
-    document.getElementById('diffWrap').style.display = mode === 'cpu' ? '' : 'none';
     fullReset(); updateNames();
     if(mode === 'online'){
       showOverlay('オンライン対戦', 'サーバーURLとルームコードを入力して接続し、相手が揃ったらスタート。先に接続した人がホスト（赤）です。', 'ゲームスタート');
@@ -4510,6 +4475,7 @@ window.__stopMine = function(){ mineTimers.forEach(function(id){ clearTimeout(id
   }
   function finish(who){
     over = true; busy = false;
+    __showResultBanner('view-mine', who === 'you' ? 'win' : 'lose', who === 'you' ? '46段に先に到達しました！' : '相手が46段に先に到達しました。', 'mn|' + myPos + '-' + cpuPos + '|' + who);
     document.querySelectorAll('.mine-hand').forEach(function(b){ b.disabled = true; });
     var wch = document.getElementById(who === 'you' ? 'raceCharYou' : 'raceCharCpu');
     if(wch) wch.classList.add('winner');
@@ -4678,6 +4644,7 @@ window.__stopMine = function(){ mineTimers.forEach(function(id){ clearTimeout(id
     mineLater(function(){ rw.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);
   }
   function resetMine(){
+    __resetResultBanner('view-mine');
     window.__stopMine();
     phase = 'place'; myPos = 0; cpuPos = 0; busy = false; over = false;
     placed = {}; cpuMines = {}; blownOnCpu = {}; blownOnYou = {};
@@ -4832,6 +4799,7 @@ window.__stopVote = function(){ voteTimers.forEach(function(id){ clearTimeout(id
   }
   function finish(){
     over = true; busy = false; render();
+    __showResultBanner('view-vote', youChips > cpuChips ? 'win' : (cpuChips > youChips ? 'lose' : 'draw'), 'チップ ' + youChips + ' vs ' + cpuChips, 'vt|' + youChips + '-' + cpuChips + '|' + round);
     var title;
     if(youChips > cpuChips){ title = '🏆 あなたの勝ち！ チップ ' + youChips + ' vs ' + cpuChips; goalJingle(true); }
     else if(cpuChips > youChips){ title = oppName() + 'の勝ち… チップ ' + youChips + ' vs ' + cpuChips; beep(392, .25, .09, 'triangle'); setTimeout(function(){ beep(262, .4, .09, 'triangle'); }, 260); }
@@ -4921,6 +4889,7 @@ window.__stopVote = function(){ voteTimers.forEach(function(id){ clearTimeout(id
     b.addEventListener('click', function(){ play(b.getAttribute('data-hand')); });
   });
   function setup(){
+    __resetResultBanner('view-vote');
     window.__stopVote();
     youChips = 20; cpuChips = 20; round = 0; busy = false; over = false;
     youHand = { gu:0, choki:0, pa:0 }; cpuHand = { gu:0, choki:0, pa:0 };
@@ -5127,11 +5096,13 @@ window.__stopDcon = function(){ dcTimers.forEach(function(id){ clearTimeout(id);
   }
   function finishGame(){
     over = true; busy = false;
+    __showResultBanner('view-dcon', scores.you > scores.cpu ? 'win' : (scores.cpu > scores.you ? 'lose' : 'draw'), 'ペア ' + scores.you + ' vs ' + scores.cpu, 'dc|' + scores.you + '-' + scores.cpu);
     if(scores.you > scores.cpu){ setMsg('🏆 あなたの勝ち！ ペア ' + scores.you + ' vs ' + scores.cpu); goalJingle(true); }
     else if(scores.cpu > scores.you){ setMsg(oppName() + 'の勝ち… ペア ' + scores.you + ' vs ' + scores.cpu); beep(392, .25, .09, 'triangle'); setTimeout(function(){ beep(262, .4, .09, 'triangle'); }, 260); }
     else { setMsg('引き分け！ ペアは同数でした。'); beep(659, .15, .07, 'square'); }
   }
   function setup(){
+    __resetResultBanner('view-dcon');
     window.__stopDcon();
     cards = [];
     var suits = [{ s:'♥', red:true }, { s:'♠', red:false }];
@@ -5283,6 +5254,7 @@ window.__stopIndian = function(){ inTimers.forEach(function(id){ clearTimeout(id
     renderCards(true);
     if(chips.you < 2 || chips.cpu < 2){
       over = true;
+      __showResultBanner('view-indian', chips.you >= 2 ? 'win' : 'lose', chips.you >= 2 ? '相手のチップが尽きました！' : 'チップが尽きました…', 'in|' + chips.you + '-' + chips.cpu + '|' + round);
       if(chips.you >= 2){ setMsg('🏆 ' + oppName() + 'のチップが尽きました。あなたの勝ち！'); goalJingle(true); }
       else { setMsg('チップが尽きました… ' + oppName() + 'の勝ちです。'); beep(392, .25, .09, 'triangle'); setTimeout(function(){ beep(262, .4, .09, 'triangle'); }, 260); }
       document.getElementById('inNextBtn').hidden = true;
@@ -5434,6 +5406,7 @@ window.__stopIndian = function(){ inTimers.forEach(function(id){ clearTimeout(id
     deal();
   });
   function resetIndian(){
+    __resetResultBanner('view-indian');
     window.__stopIndian();
     chips = { you:30, cpu:30 }; pot = 0; round = 0; over = false; phase = 'bet';
     logEl.innerHTML = '<div>対戦開始！</div>';
@@ -5610,6 +5583,7 @@ window.__stopTsuzura = function(){ tzTimers.forEach(function(id){ clearTimeout(i
     if(chips.you <= 0 || chips.opp <= 0 || round >= 6){
       over = true;
       var fin = chips.you > chips.opp ? '🏆 あなたの勝ち！ 軍資金 ' + chips.you + ' vs ' + chips.opp : (chips.opp > chips.you ? oppName() + 'の勝ち… 軍資金 ' + chips.you + ' vs ' + chips.opp : '引き分け！ 軍資金は同額でした。');
+      __showResultBanner('view-tsuzura', chips.you > chips.opp ? 'win' : (chips.opp > chips.you ? 'lose' : 'draw'), '軍資金 ' + chips.you + ' vs ' + chips.opp, 'tz|' + chips.you + '-' + chips.opp + '|' + round);
       setMsg(fin + ' 「最初からやり直す」でもう一戦できます。');
       log('対戦終了：' + fin);
       if(chips.you > chips.opp) goalJingle(true);
@@ -5662,6 +5636,7 @@ window.__stopTsuzura = function(){ tzTimers.forEach(function(id){ clearTimeout(i
     round++; startRound();
   });
   function resetTz(){
+    __resetResultBanner('view-tsuzura');
     window.__stopTsuzura();
     chips = { you: 1000, opp: 1000 }; round = 1; over = false; selBet = 100;
     logEl.innerHTML = '<div>対戦開始！ 軍資金は各自1000チップ。</div>';
@@ -5808,6 +5783,7 @@ window.__stopSafe = function(){ sfTimers.forEach(function(id){ clearTimeout(id);
       if((who === 'you' ? myFace : oppFace) >= 5){
         over = true;
         setMsg(who === 'you' ? '💖 ハートを取り出した！ あなたの勝ち！' : '💖 ' + oppName() + 'がハートを取り出しました… 相手の勝ち。');
+        __showResultBanner('view-safe', who === 'you' ? 'win' : 'lose', who === 'you' ? 'ハートを取り出した！' : '相手がハートを取り出しました。', 'sf|' + myFace + '-' + oppFace + '|' + who);
         log(who === 'you' ? 'あなたが5面すべて開錠！ 勝利！' : oppName() + 'が5面すべて開錠… 敗北。');
         if(who === 'you') goalJingle(true);
         renderPlay();
@@ -5872,6 +5848,7 @@ window.__stopSafe = function(){ sfTimers.forEach(function(id){ clearTimeout(id);
     startPlay();
   });
   function resetSf(){
+    __resetResultBanner('view-safe');
     window.__stopSafe();
     mySetup = null; cpuSetup = null; myFace = 0; oppFace = 0; phase = 'setup'; turn = 'you'; over = false; busy = false;
     myTried = {}; oppTried = {}; draft = [[], [], [], [], []];
@@ -6009,6 +5986,7 @@ window.__stopGenie = function(){ gnTimers.forEach(function(id){ clearTimeout(id)
   function finish(){
     over = true; busy = false;
     var t = coins.you > coins.opp ? '🏆 あなたの勝ち！ 金貨 ' + fmt(coins.you) + ' vs ' + fmt(coins.opp) : (coins.opp > coins.you ? oppName() + 'の勝ち… 金貨 ' + fmt(coins.you) + ' vs ' + fmt(coins.opp) : '引き分け！ 金貨は同額でした。');
+    __showResultBanner('view-genie', coins.you > coins.opp ? 'win' : (coins.opp > coins.you ? 'lose' : 'draw'), '金貨 ' + fmt(coins.you) + ' vs ' + fmt(coins.opp), 'gn|' + coins.you + '-' + coins.opp);
     setMsg(t + ' 「最初からやり直す」でもう一戦できます。');
     log('対戦終了：' + t);
     if(coins.you > coins.opp) goalJingle(true);
@@ -6055,6 +6033,7 @@ window.__stopGenie = function(){ gnTimers.forEach(function(id){ clearTimeout(id)
     b.addEventListener('click', function(){ play(b.getAttribute('data-card')); });
   });
   function resetGn(){
+    __resetResultBanner('view-genie');
     window.__stopGenie();
     coins = { you: 100, opp: 100 }; round = 1; battle = 0; over = false; busy = false;
     hand = { gold: 4, thief: 1, genie: 1 }; oppHand = { gold: 4, thief: 1, genie: 1 };
@@ -6192,6 +6171,7 @@ window.__stopEsp = function(){ esTimers.forEach(function(id){ clearTimeout(id); 
     if(round >= 6){
       over = true;
       var t = scores.you > scores.opp ? '🏆 あなたの勝ち！ 得点 ' + scores.you + ' vs ' + scores.opp : (scores.opp > scores.you ? oppName() + 'の勝ち… 得点 ' + scores.you + ' vs ' + scores.opp : '引き分け！ 得点は同点でした。');
+      __showResultBanner('view-esp', scores.you > scores.opp ? 'win' : (scores.opp > scores.you ? 'lose' : 'draw'), '得点 ' + scores.you + ' vs ' + scores.opp, 'es|' + scores.you + '-' + scores.opp);
       setMsg('全6ラウンド終了。' + t);
       log('対戦終了：' + t);
       if(scores.you > scores.opp) goalJingle(true);
@@ -6237,6 +6217,7 @@ window.__stopEsp = function(){ esTimers.forEach(function(id){ clearTimeout(id); 
     round++; startRound();
   });
   function resetEs(){
+    __resetResultBanner('view-esp');
     window.__stopEsp();
     scores = { you: 0, opp: 0 }; round = 1; over = false;
     document.getElementById('esNextBtn').textContent = '次のラウンドへ →';
@@ -6362,10 +6343,10 @@ window.__stopBaba = function(){ bbTimers.forEach(function(id){ clearTimeout(id);
     if(rk === lastResultKey) return;
     lastResultKey = rk;
     if(winner === 'you'){
-      if(isMatch){ showFx('win matchwin', '🏆 総合勝利！', '先に5勝達成！ お見事でした。', 3400); launchConfetti(90); goalJingle(true); }
+      if(isMatch){ showFx('win matchwin resultwin', '🏆 あなたの勝ち！', '先に5勝達成！ お見事でした。', 3400); launchConfetti(90); goalJingle(true); }
       else { showFx('win', '🎉 ラウンド勝利！', 'このラウンドはあなたの勝ち（' + wins.you + ' vs ' + wins.opp + '）', 2400); launchConfetti(36); sndRoundWin(); }
     } else {
-      if(isMatch){ showFx('lose matchlose', '相手の総合勝利…', '先に5勝されてしまった。もう一戦しよう！', 3400); sndLose(true); }
+      if(isMatch){ showFx('lose matchlose resultlose', 'あなたの負け…', '先に5勝されてしまった。もう一戦しよう！', 3400); sndLose(true); }
       else { showFx('lose', '相手のラウンド勝利', 'このラウンドは相手の勝ち（' + wins.you + ' vs ' + wins.opp + '）', 2200); sndLose(false); }
     }
   }
@@ -6773,6 +6754,7 @@ window.__stopSilence = function(){ siTimers.forEach(function(id){ clearTimeout(i
       over = true;
       nb.hidden = true;
       var fin = loser === 'opp' ? '🏆 ' + oppName() + 'のダメージが8点に到達。あなたの勝ち！' : 'あなたのダメージが8点に到達… ' + oppName() + 'の勝ち。';
+      __showResultBanner('view-silence', loser === 'opp' ? 'win' : 'lose', loser === 'opp' ? '相手のダメージが8点に到達！' : 'あなたのダメージが8点に到達…', 'si|' + dmg.you + '-' + dmg.opp + '|' + round);
       setMsg(fin + ' 「最初からやり直す」でもう一戦できます。');
       log('対戦終了：' + fin);
       if(loser === 'opp') goalJingle(true);
@@ -6821,6 +6803,7 @@ window.__stopSilence = function(){ siTimers.forEach(function(id){ clearTimeout(i
     round++; startRound();
   });
   function resetSi(){
+    __resetResultBanner('view-silence');
     window.__stopSilence();
     dmg = { you: 0, opp: 0 }; round = 1; over = false;
     logEl.innerHTML = '<div>対戦開始！ ダメージ8点で敗北です。</div>';
@@ -6985,6 +6968,7 @@ window.__stopDice = function(){ dpTimers.forEach(function(id){ clearTimeout(id);
     if(game >= 5 || chips.you < 10 || chips.opp < 10){
       matchOver = true;
       var fin = chips.you > chips.opp ? '🏆 全5ゲーム終了。あなたの勝ち！ 最終チップ ' + chips.you + ' vs ' + chips.opp : (chips.opp > chips.you ? '全5ゲーム終了。' + oppName() + 'の勝ち… 最終チップ ' + chips.you + ' vs ' + chips.opp : '全5ゲーム終了。引き分け！ 最終チップは同点でした。');
+      __showResultBanner('view-dice', chips.you > chips.opp ? 'win' : (chips.opp > chips.you ? 'lose' : 'draw'), '最終チップ ' + chips.you + ' vs ' + chips.opp, 'dp|' + chips.you + '-' + chips.opp + '|g' + game);
       setMsg(fin + ' 「最初からやり直す」でもう一戦できます。');
       log('対戦終了：' + fin);
       if(chips.you > chips.opp) goalJingle(true);
@@ -7136,6 +7120,7 @@ window.__stopDice = function(){ dpTimers.forEach(function(id){ clearTimeout(id);
     game++; deal();
   });
   function resetDp(){
+    __resetResultBanner('view-dice');
     window.__stopDice();
     chips = { you: 100, opp: 100 }; game = 1; matchOver = false; over = false;
     logEl.innerHTML = '<div>対戦開始！ チップは各自100枚、全5ゲーム。</div>';
@@ -7288,6 +7273,7 @@ window.__stopCastle = function(){ ctTimers.forEach(function(id){ clearTimeout(id
     }
     if(battle >= 7){
       over = true;
+      __showResultBanner('view-castle', (roundWins.you !== roundWins.opp) ? (roundWins.you > roundWins.opp ? 'win' : 'lose') : (totalPts.you !== totalPts.opp ? (totalPts.you > totalPts.opp ? 'win' : 'lose') : 'draw'), '勝ちラウンド ' + roundWins.you + ' vs ' + roundWins.opp + '／総ポイント ' + totalPts.you + ' vs ' + totalPts.opp, 'ct|' + roundWins.you + '-' + roundWins.opp + '|' + totalPts.you + '-' + totalPts.opp);
       var fin;
       if(roundWins.you !== roundWins.opp) fin = roundWins.you > roundWins.opp ? '🏆 あなたの総合勝利！ 勝ちラウンド ' + roundWins.you + ' vs ' + roundWins.opp : oppName() + 'の総合勝利… 勝ちラウンド ' + roundWins.you + ' vs ' + roundWins.opp;
       else if(totalPts.you !== totalPts.opp) fin = (totalPts.you > totalPts.opp ? '🏆 総ポイントであなたの勝ち！ ' : '総ポイントで' + oppName() + 'の勝ち… ') + totalPts.you + 'pt vs ' + totalPts.opp + 'pt';
@@ -7332,6 +7318,7 @@ window.__stopCastle = function(){ ctTimers.forEach(function(id){ clearTimeout(id
     render();
   }
   function resetCt(){
+    __resetResultBanner('view-castle');
     window.__stopCastle();
     round = 1; battle = 0;
     roundWins = { you: 0, opp: 0 }; totalPts = { you: 0, opp: 0 }; roundPts = { you: 0, opp: 0 };
@@ -7474,6 +7461,7 @@ window.__stopRoulette = function(){ rlTimers.forEach(function(id){ clearTimeout(
     if(chips.you <= 0 || chips.opp <= 0 || round >= 10){
       over = true;
       var fin = chips.you > chips.opp ? '🏆 あなたの勝ち！ 最終チップ ' + chips.you + ' vs ' + chips.opp : (chips.opp > chips.you ? oppName() + 'の勝ち… 最終チップ ' + chips.you + ' vs ' + chips.opp : '引き分け！ 最終チップは同点でした。');
+      __showResultBanner('view-roulette', chips.you > chips.opp ? 'win' : (chips.opp > chips.you ? 'lose' : 'draw'), '最終チップ ' + chips.you + ' vs ' + chips.opp, 'rl|' + chips.you + '-' + chips.opp + '|' + round);
       setMsg((chips.you <= 0 ? 'あなたは破産… ' : (chips.opp <= 0 ? oppName() + 'は破産！ ' : '10ラウンド終了。')) + fin + ' 「最初からやり直す」でもう一戦できます。');
       log('対戦終了：' + fin);
       if(chips.you > chips.opp) goalJingle(true);
@@ -7548,6 +7536,7 @@ window.__stopRoulette = function(){ rlTimers.forEach(function(id){ clearTimeout(
     round++; startRound();
   });
   function resetRl(){
+    __resetResultBanner('view-roulette');
     window.__stopRoulette();
     chips = { you: 1000, opp: 1000 }; round = 1; over = false; selBet = 100;
     logEl.innerHTML = '<div>対戦開始！ チップは各自1000枚。</div>';
@@ -7863,6 +7852,7 @@ window.__stopChoice = function(){ cpTimers.forEach(function(id){ clearTimeout(id
     if(chips.you < 10 || chips.opp < 10 || handNo >= 10){
       over = true;
       var fin = chips.you > chips.opp ? '🏆 あなたの勝ち！ 最終チップ ' + chips.you + ' vs ' + chips.opp : (chips.opp > chips.you ? oppName() + 'の勝ち… 最終チップ ' + chips.you + ' vs ' + chips.opp : '引き分け！ 最終チップは同点でした。');
+      __showResultBanner('view-choice', chips.you > chips.opp ? 'win' : (chips.opp > chips.you ? 'lose' : 'draw'), '最終チップ ' + chips.you + ' vs ' + chips.opp, 'cp|' + chips.you + '-' + chips.opp + '|h' + handNo);
       setMsg(text + ' ' + fin + ' 「最初からやり直す」でもう一戦できます。');
       log('対戦終了：' + fin);
       if(chips.you > chips.opp) goalJingle(true);
@@ -7944,6 +7934,7 @@ window.__stopChoice = function(){ cpTimers.forEach(function(id){ clearTimeout(id
     handNo++; deal();
   });
   function resetCp(){
+    __resetResultBanner('view-choice');
     window.__stopChoice();
     chips = { you: 1000, opp: 1000 }; handNo = 1; over = false;
     logEl.innerHTML = '<div>対戦開始！ チップは各自1000枚。</div>';
@@ -8134,6 +8125,46 @@ function __showTurnFx(viewId, prefix, who, oppLabel, subYou, subOpp, noDelay){
   setTimeout(function(){ if(__turnToken === tk) fx.hidden = true; }, dur);
 }
 function __resetTurnFx(prefix){ delete __turnLast[prefix]; }
+/* 共通決着バナー：1回勝負の決着した瞬間に大きく一時表示する。result はこの画面の視点で 'win'|'lose'|'draw'。
+   勝ち＝金枠＋紙吹雪＋ファンファーレ呼び出し側、負け＝灰青枠、引き分け＝中立枠で、勝ち版と対になる見た目にする。
+   key で同一決着の二重表示を防ぐ（オンラインの状態再送でも1回だけ出す）。 */
+var __resultToken = 0, __resultKeys = {};
+function __showResultBanner(viewId, result, sub, key){
+  if(typeof __resultKeys === 'undefined' || !__resultKeys) __resultKeys = {};
+  if(typeof __resultToken !== 'number') __resultToken = 0;
+  var v = document.getElementById(viewId); if(!v || v.hidden) return;
+  var k = viewId + '|' + (key || result);
+  if(__resultKeys[k]) return;
+  __resultKeys[k] = 1;
+  var fx = document.getElementById('gResultFx'); if(!fx) return;
+  var card = document.getElementById('gResultCard');
+  var mainEl = document.getElementById('gResultMain'), subEl = document.getElementById('gResultSub');
+  if(result === 'win'){ mainEl.textContent = '🏆 あなたの勝ち！'; card.className = 'baba-fx-card win resultwin'; }
+  else if(result === 'lose'){ mainEl.textContent = 'あなたの負け…'; card.className = 'baba-fx-card lose resultlose'; }
+  else { mainEl.textContent = '引き分け'; card.className = 'baba-fx-card draw resultdraw'; }
+  subEl.textContent = sub || (result === 'win' ? 'お見事でした。' : (result === 'lose' ? 'もう一戦しよう！' : '互角の勝負でした。'));
+  fx.hidden = false;
+  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+  if(result === 'win') __launchResultConfetti(80);
+  else if(result === 'lose'){ try{ [392,330,262,196].forEach(function(f,i){ setTimeout(function(){ beep(f,.24,.07,'triangle'); }, i*170); }); }catch(e){} }
+  var tk = ++__resultToken;
+  setTimeout(function(){ if(__resultToken === tk) fx.hidden = true; }, 3400);
+}
+function __resetResultBanner(viewId){ if(typeof __resultKeys === 'undefined' || !__resultKeys) __resultKeys = {}; Object.keys(__resultKeys).forEach(function(k){ if(k.indexOf(viewId + '|') === 0) delete __resultKeys[k]; }); var fx = document.getElementById('gResultFx'); if(fx) fx.hidden = true; }
+function __launchResultConfetti(n){
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var wrap = document.getElementById('gResultConfetti'); if(!wrap) return;
+  var colors = ['#e23b3b','#2470c9','#ffd34d','#22a06b','#a21caf','#ff8a3d'];
+  for(var i = 0; i < (n || 60); i++){
+    var p = document.createElement('i'); p.className = 'confetti-pc';
+    p.style.left = (Math.random() * 100) + '%';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = (Math.random() * 0.35) + 's';
+    p.style.animationDuration = (1.4 + Math.random() * 1.1) + 's';
+    wrap.appendChild(p);
+    (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 3400); })(p);
+  }
+}
 
 /* ============ テーブル視点ヘルパー（表示専用：ルール・通信には触れない） ============
    fanify: 手札コンテナの子カードを扇形に配置する（回転・弧・重なりを付け直すだけ）。
@@ -8249,15 +8280,15 @@ window.__stopOldmaid = function(){ omTimers.forEach(function(id){ clearTimeout(i
   function sndRoundWin(){ [523, 659, 784, 1047].forEach(function(f, i){ setTimeout(function(){ beep(f, .13, .07, 'square'); }, i * 75); }); }
   /* 決着演出：winner はこの画面の視点（'you'=自分）で渡すこと */
   function showResultFx(winner, isMatch){
-    var rk = (isMatch ? 'M' : 'R') + wins.you + '-' + wins.opp;
+    var rk = 'M' + wins.you + '-' + wins.opp;
     if(rk === lastResultKey) return;
     lastResultKey = rk;
     if(winner === 'you'){
-      if(isMatch){ showFx('win matchwin', '🏆 総合勝利！', '先に3勝達成！ お見事でした。', 3400); launchConfetti(90); goalJingle(true); }
-      else { showFx('win', '🎉 ラウンド勝利！', 'このラウンドはあなたの勝ち（' + wins.you + ' vs ' + wins.opp + '）', 2400); launchConfetti(36); sndRoundWin(); }
+      showFx('win matchwin resultwin', '🏆 あなたの勝ち！', 'お見事でした。', 3400); launchConfetti(90); goalJingle(true);
+    } else if(winner === 'opp'){
+      showFx('lose matchlose resultlose', 'あなたの負け…', '相手の勝利。もう一戦しよう！', 3400); sndLose(true);
     } else {
-      if(isMatch){ showFx('lose matchlose', '相手の総合勝利…', '先に3勝されてしまった。もう一戦しよう！', 3400); sndLose(true); }
-      else { showFx('lose', '相手のラウンド勝利', 'このラウンドは相手の勝ち（' + wins.you + ' vs ' + wins.opp + '）', 2200); sndLose(false); }
+      showFx('draw resultdraw', '引き分け', '互角の勝負でした。', 3400);
     }
   }
   /* ターン交代のたびに（キーが変わったときだけ）バナーを出す。render() の最後から呼ばれる */
@@ -8330,9 +8361,9 @@ window.__stopOldmaid = function(){ omTimers.forEach(function(id){ clearTimeout(i
     }
   }
   function render(){
-    document.getElementById('omYouWins').textContent = wins.you;
-    document.getElementById('omOppWins').textContent = wins.opp;
-    document.getElementById('omTurn').textContent = over ? '決着' : (roundOver ? 'ラウンド終了' : (turn === 'you' ? 'あなたの番' : oppName() + 'の番'));
+    document.getElementById('omYouWins').textContent = over ? (wins.you === wins.opp ? '—' : (wins.you > wins.opp ? '勝ち' : '負け')) : '—';
+    document.getElementById('omOppWins').textContent = over ? (wins.you === wins.opp ? '—' : (wins.opp > wins.you ? '勝ち' : '負け')) : '—';
+    document.getElementById('omTurn').textContent = over ? '決着' : (turn === 'you' ? 'あなたの番' : oppName() + 'の番');
     document.getElementById('omOppCount').textContent = oppHand.length;
     document.getElementById('omYouCount').textContent = myHand.length;
     var oc = document.getElementById('omOppCards'); oc.innerHTML = '';
@@ -8351,7 +8382,7 @@ window.__stopOldmaid = function(){ omTimers.forEach(function(id){ clearTimeout(i
       yc.appendChild(d);
     });
     if(!myHand.length) yc.innerHTML = '<span class="hint">手札なし</span>';
-    document.getElementById('omNextBtn').hidden = !(roundOver && !over);
+    document.getElementById('omNextBtn').hidden = !over;
     document.getElementById('omShuffleBtn').disabled = over || roundOver || myHand.length < 2;
     fanify(document.getElementById('omOppCards'), true);
     fanify(document.getElementById('omYouCards'), false);
@@ -8359,21 +8390,15 @@ window.__stopOldmaid = function(){ omTimers.forEach(function(id){ clearTimeout(i
     maybeTurnFx();
   }
   function endRound(winner, why){
-    roundOver = true; busy = false;
+    roundOver = true; over = true; busy = false;
     wins[winner]++;
     lastWinner = winner; lastWhy = why;
-    var t = why + ' → ' + (winner === 'you' ? 'あなたの勝ち！' : oppName() + 'の勝ち。') + '（' + wins.you + ' vs ' + wins.opp + '）';
+    lastEv = 'matchEnd';
+    var t = why + ' → ' + (winner === 'you' ? 'あなたの勝ち！' : oppName() + 'の勝ち。');
     log(t);
-    if(wins[winner] >= 3){
-      over = true;
-      lastEv = 'matchEnd';
-      setMsg((winner === 'you' ? '🏆 3勝達成！ あなたの総合勝利！' : oppName() + 'が3勝… 相手の総合勝利。') + ' 「最初からやり直す」でもう一戦できます。');
-    } else {
-      lastEv = 'roundEnd';
-      setMsg(t + ' 「次のラウンドへ」で続けられます。');
-    }
+    setMsg((winner === 'you' ? '🏆 あなたの勝利！' : oppName() + 'の勝利。') + ' 「もう一戦する」か「最初からやり直す」でもう一戦できます。');
     render();
-    showResultFx(winner, over);
+    showResultFx(winner, true);
     if(online && isHost) sendState();
   }
   function resolveAfterDraw(drawer){
@@ -8450,7 +8475,7 @@ window.__stopOldmaid = function(){ omTimers.forEach(function(id){ clearTimeout(i
     var y = stripPairs(myHand), o = stripPairs(oppHand);
     sortMyHand(); handShuffled = false;
     turn = (round % 2 === 1) ? 'you' : 'opp';
-    log('ラウンド' + round + '：配布後にペアを捨てた（あなた' + y + '枚／' + oppName() + o + '枚）。あなた' + myHand.length + '枚／' + oppName() + oppHand.length + '枚。');
+    log('配布後にペアを捨てた（あなた' + y + '枚／' + oppName() + o + '枚）。あなた' + myHand.length + '枚／' + oppName() + oppHand.length + '枚。');
     setMsg(turn === 'you' ? 'あなたの番。' + oppName() + 'の手札から引く位置を選んでね。' : oppName() + 'の番から始まります。');
     render();
     if(online && isHost) sendState();
@@ -8492,9 +8517,9 @@ window.__stopOldmaid = function(){ omTimers.forEach(function(id){ clearTimeout(i
     /* 文面は必ず自分の視点で組み立てる（ホスト視点の文面を流用すると主語が逆転する） */
     var winnerLocal = m.winner === 'you' ? 'opp' : (m.winner === 'opp' ? 'you' : null);
     if(m.ev === 'matchEnd' && winnerLocal){
-      setMsg((winnerLocal === 'you' ? '🏆 3勝達成！ あなたの総合勝利！' : '相手が3勝… 相手の総合勝利。') + ' 「最初からやり直す」でもう一戦できます。');
+      setMsg((winnerLocal === 'you' ? '🏆 あなたの勝利！' : '相手の勝利。') + ' 「もう一戦する」か「最初からやり直す」でもう一戦できます。');
     } else if(m.ev === 'roundEnd' && winnerLocal){
-      setMsg(flipText(m.why || '') + ' → ' + (winnerLocal === 'you' ? 'あなたの勝ち！' : '相手の勝ち。') + '（' + wins.you + ' vs ' + wins.opp + '） 「次のラウンドへ」で続けられます。');
+      setMsg(flipText(m.why || '') + ' → ' + (winnerLocal === 'you' ? 'あなたの勝ち！' : '相手の勝ち。') + ' 「もう一戦する」か「最初からやり直す」でもう一戦できます。');
     } else if(m.ev === 'deal'){
       setMsg(turn === 'you' ? 'あなたの番。相手の手札から引く位置を選んでね。' : '相手の番から始まります。');
     } else {
@@ -8532,15 +8557,12 @@ window.__stopOldmaid = function(){ omTimers.forEach(function(id){ clearTimeout(i
     omLater(function(){ if(nextPending && nextPokeToken === tk) pokeNext(); }, 775); /* 再送間隔はテンポ倍率と相殺して従来どおり約1.2秒に保つ */
   }
   document.getElementById('omNextBtn').addEventListener('click', function(){
-    if(online && !isHost){
-      nextPending = true; pendingRound = round; nextPokeToken++;
-      document.getElementById('omNextBtn').hidden = true;
-      setMsg('ホストの次の配布を待っています…');
-      pokeNext();
+    if(online){
+      if(isHost){ omKit.send({ type: 'omReset' }); resetOm(); }
+      else { omKit.send({ type: 'omReqReset' }); document.getElementById('omNextBtn').hidden = true; setMsg('ホストの開始を待っています…'); }
       return;
     }
-    if(online && isHost && !roundOver) return;
-    deal();
+    resetOm();
   });
   function resetOm(){
     window.__stopOldmaid();
@@ -8548,7 +8570,7 @@ window.__stopOldmaid = function(){ omTimers.forEach(function(id){ clearTimeout(i
     wins = { you: 0, opp: 0 }; over = false; round = 0;
     lastEv = 'turn'; lastWinner = null; lastWhy = ''; lastResultKey = ''; fxTurnKey = ''; nextPending = false;
     handShuffled = false; guestDrew = false;
-    logEl.innerHTML = '<div>対戦開始！ 先に3勝した方の勝ち。</div>';
+    logEl.innerHTML = '<div>対戦開始！ 1回勝負です。</div>';
     if(online && (!roleKnown || !isHost)){
       /* 役割が未確定のうちは仮配布しない（初回だけ表示が逆転する原因）。ホスト確定後に onRole から配布する */
       myHand = []; oppHand = []; roundOver = false; busy = true;
@@ -8606,9 +8628,7 @@ window.__stopOldmaid = function(){ omTimers.forEach(function(id){ clearTimeout(i
         log('相手が手札をシャッフルした。');
       }
       else if(msg.type === 'omNext'){
-        if(!isHost) return;
-        if(roundOver && !over) deal();
-        else if(!over) sendState(); /* 既に次のラウンドが始まっている場合は、ゲストへ現在状態を送り直して同期させる */
+        if(isHost){ omKit.send({ type: 'omReset' }); resetOm(); }
       }
       else if(msg.type === 'omReset'){ resetOm(); }
       else if(msg.type === 'omReqReset'){ if(isHost){ omKit.send({ type: 'omReset' }); resetOm(); } }
@@ -8701,6 +8721,7 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
   function endGame(winner){
     over = true; lastWinner = winner;
     wins[winner]++;
+    __showResultBanner('view-speed', winner === 'you' ? 'win' : 'lose', '通算 ' + wins.you + ' vs ' + wins.opp, 'sp|' + wins.you + '-' + wins.opp + '|' + winner);
     var t = (winner === 'you' ? '🏆 あなたの勝ち！' : oppName() + 'の勝ち。') + '（通算 ' + wins.you + ' vs ' + wins.opp + '）';
     log(t);
     setMsg(t + ' 「次のゲームへ」でもう一戦できます。');
@@ -8724,6 +8745,7 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
         var y = totalLeft('you'), o = totalLeft('opp');
         if(y === o){
           over = true; lastWinner = null;
+          __showResultBanner('view-speed', 'draw', '残り枚数が同じでした。', 'spd|' + wins.you + '-' + wins.opp);
           log('両者とも出せるカードがなく、残り枚数も同じで引き分け。');
           setMsg('引き分け！ 残り枚数が同じでした。「次のゲームへ」でもう一戦できます。');
           render();
@@ -8843,6 +8865,7 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
     wins.you = parseInt(m.winsYou, 10) || 0;
     wins.opp = parseInt(m.winsOpp, 10) || 0;
     over = !!m.over; started = !!m.started;
+    if(over && started) __showResultBanner('view-speed', m.winner === 'you' ? 'win' : (m.winner === 'opp' ? 'lose' : 'draw'), '通算 ' + wins.you + ' vs ' + wins.opp, 'sp|' + wins.you + '-' + wins.opp + '|' + (m.winner || 'draw'));
     selIdx = -1;
     if(typeof m.msg === 'string' && m.msg) setMsg(m.msg);
     var __prevPiles = window.__spPrevPiles || null;
@@ -8861,6 +8884,7 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
     startGame();
   });
   function resetSp(){
+    __resetResultBanner('view-speed');
     window.__stopSpeed();
     wins = { you: 0, opp: 0 }; over = false; started = false; gen++;
     logEl.innerHTML = '<div>対戦開始！ 先に手札＋山札を全部なくした方の勝ち。</div>';
@@ -9120,6 +9144,7 @@ window.__stopBj = function(){ bjTimers.forEach(function(id){ clearTimeout(id); }
       else if(oppActive() && chips.opp < 10) endMsg = '相手が破産！ あなたの勝ち！';
       else if(oppActive()) endMsg = chips.you > chips.opp ? '🏆 全10ラウンド終了！ チップ勝負はあなたの勝ち！' : (chips.you < chips.opp ? '全10ラウンド終了。チップ勝負は相手の勝ち。' : '全10ラウンド終了。チップ勝負は引き分け。');
       else endMsg = '全10ラウンド終了！ 最終チップは ' + chips.you + ' 枚でした。';
+      __showResultBanner('view-bj', chips.you < 10 ? 'lose' : (oppActive() ? (chips.opp < 10 ? 'win' : (chips.you > chips.opp ? 'win' : (chips.you < chips.opp ? 'lose' : 'draw'))) : (chips.you > 1000 ? 'win' : (chips.you < 1000 ? 'lose' : 'draw'))), endMsg, 'bj|' + round + '|' + chips.you + '-' + chips.opp);
       setMsg(endMsg + ' 「最初からやり直す」でもう一戦できます。');
       if((online && chips.you > chips.opp) || (!online && chips.you > 1000)) goalJingle(true);
     } else {
@@ -9164,6 +9189,7 @@ window.__stopBj = function(){ bjTimers.forEach(function(id){ clearTimeout(id); }
     over = !!m.over;
     chips.you = parseInt(m.chipsYou, 10) || 0;
     chips.opp = parseInt(m.chipsOpp, 10) || 0;
+    if(over) __showResultBanner('view-bj', chips.you < 10 ? 'lose' : (chips.opp < 10 ? 'win' : (chips.you > chips.opp ? 'win' : (chips.you < chips.opp ? 'lose' : 'draw'))), 'チップ ' + chips.you + ' vs ' + chips.opp, 'bj|' + round + '|' + chips.you + '-' + chips.opp);
     bets.you = parseInt(m.betYou, 10) || 0;
     bets.opp = parseInt(m.betOpp, 10) || 0;
     betPlaced.you = !!m.yourBetPlaced;
@@ -9208,6 +9234,7 @@ window.__stopBj = function(){ bjTimers.forEach(function(id){ clearTimeout(id); }
     nextRound();
   });
   function resetBj(){
+    __resetResultBanner('view-bj');
     chips = { you: 1000, opp: 1000 }; round = 1; phase = 'bet'; over = false;
     bets = { you: 0, opp: 0 }; betPlaced = { you: false, opp: false };
     hands = { you: [], opp: [], dealer: [] };
@@ -9280,6 +9307,7 @@ window.__stopColorone = function(){ coTimers.forEach(function(id){ clearTimeout(
   var declared = { you: false, opp: false }, pendingAccuse = null, drawnCard = null, pendingWild = -1;
   var pendingDraw = 0, pendingKind = null; /* ドロー積み重ね：返されるまでの累計枚数と、元になったカード種別（draw2/wild4） */
   var autoDrawKey = ''; /* ドロー自動引きの二重予約防止キー */
+  var autoNormalKey = ''; /* 通常ターンで出せるカードが無いときの自動引きの二重予約防止キー */
   var online = false, isHost = true;
   var guestDrew = false, accuseForYou = false, viewOppOneDeclared = null, guestDrawnVal = null;
   var msgEl = document.getElementById('coMsg'), logEl = document.getElementById('coLog');
@@ -9360,9 +9388,9 @@ window.__stopColorone = function(){ coTimers.forEach(function(id){ clearTimeout(
   }
   function myTurnLocal(){ return turn === 'you'; }
   function render(){
-    document.getElementById('coYouWins').textContent = wins.you;
-    document.getElementById('coOppWins').textContent = wins.opp;
-    document.getElementById('coTurn').textContent = over ? '決着' : (roundOver ? 'ラウンド終了' : (dispTurn === 'you' ? 'あなたの番' : oppName() + 'の番'));
+    document.getElementById('coYouWins').textContent = over ? (wins.you === wins.opp ? '—' : (wins.you > wins.opp ? '勝ち' : '負け')) : '—';
+    document.getElementById('coOppWins').textContent = over ? (wins.you === wins.opp ? '—' : (wins.opp > wins.you ? '勝ち' : '負け')) : '—';
+    document.getElementById('coTurn').textContent = over ? '決着' : (dispTurn === 'you' ? 'あなたの番' : oppName() + 'の番');
     document.getElementById('coOppCount').textContent = oppHand.length;
     document.getElementById('coYouCount').textContent = myHand.length;
     var oneTxt = '';
@@ -9417,26 +9445,23 @@ window.__stopColorone = function(){ coTimers.forEach(function(id){ clearTimeout(
     document.getElementById('coPassBtn').hidden = !(turn === 'you' && !over && !roundOver && (online && !isHost ? guestDrew : !!drawnCard));
     var canAccuse = (online && !isHost) ? accuseForYou : (pendingAccuse === 'opp');
     document.getElementById('coAccuseBtn').hidden = !(canAccuse && !over && !roundOver);
-    document.getElementById('coNextBtn').hidden = !(roundOver && !over);
+    document.getElementById('coNextBtn').hidden = !over;
     fanify(document.getElementById('coOppCards'), true);
     fanify(document.getElementById('coYouCards'), false);
     tblTurn('co', (over || roundOver) ? '' : dispTurn);
     if(!over && !roundOver) __showTurnFx('view-colorone', 'co', dispTurn, oppName(), '色か数字が合うカードを出してね', '相手がカードを出すのを待ってね', true);
+    maybeAutoDrawPending();
+    maybeAutoDrawNormal();
   }
   function endRound(winner){
-    roundOver = true;
+    roundOver = true; over = true;
     wins[winner]++;
-    var t = (winner === 'you' ? 'あなた' : oppName()) + 'が手札を全部出し切った！ ラウンド勝利（' + wins.you + ' vs ' + wins.opp + '）';
+    var t = (winner === 'you' ? 'あなた' : oppName()) + 'が手札を全部出し切った！ ' + (winner === 'you' ? 'あなたの勝ち！' : oppName() + 'の勝ち。');
     log(t);
-    if(wins[winner] >= 3){
-      over = true;
-      setMsg((winner === 'you' ? '🏆 3勝達成！ あなたの総合勝利！' : oppName() + 'が3勝… 相手の総合勝利。') + ' 「最初からやり直す」でもう一戦できます。');
-      if(winner === 'you') goalJingle(true);
-    } else {
-      setMsg(t + ' 「次のラウンドへ」で続けられます。');
-      beep(880, .09, .06, 'square');
-    }
+    setMsg((winner === 'you' ? '🏆 あなたの勝利！' : oppName() + 'の勝利。') + ' 「もう一戦する」か「最初からやり直す」でもう一戦できます。');
+    if(winner === 'you') goalJingle(true);
     render();
+    __showResultBanner('view-colorone', winner === 'you' ? 'win' : 'lose', winner === 'you' ? '手札を全部出し切った！ お見事でした。' : oppName() + 'が手札を全部出し切った。もう一戦しよう！', 'co|' + round + '|' + wins.you + '-' + wins.opp);
     if(online && isHost) sendState();
   }
   function afterAction(){
@@ -9554,6 +9579,39 @@ window.__stopColorone = function(){ coTimers.forEach(function(id){ clearTimeout(
       else drawAction(who);
     }, 1250);
   }
+  /* 通常ターン：手札に出せるカードが1枚も無いとき、ボタン操作なしで自動的に山札から1枚引く。
+     出せるカードがあるときは絶対に引かない。引いたカードが出せる場合は既存の drawnCard の仕組みで
+     「出せる状態（＋パス選択）」になり、出せなければ既存どおり自動で相手の番になる。
+     オンラインはホスト権威：ホストは自分の番もゲストの番も drawAction で進め、ゲストは自分の番だけ coDraw を送る
+     （二重に送っても、ホスト側で引き終わった後は drawnCard／ターン交代により2回目は無効になる）。 */
+  function hasAnyPlayable(hand){ for(var i = 0; i < hand.length; i++) if(playable(hand[i])) return true; return false; }
+  function maybeAutoDrawNormal(){
+    if(over || roundOver || pendingDraw > 0 || pendingWild >= 0){ autoNormalKey = ''; return; }
+    if(!top){ autoNormalKey = ''; return; }
+    var who = turn;
+    if(who === 'opp' && !online) return; /* CPUは cpuTurn の中で自動で引いている */
+    if(who === 'opp' && online && !isHost) return; /* ゲスト表示側では相手の手札の中身が分からないので判定しない（ホスト側で自動で進む） */
+    /* すでに対象本人の drawnCard がある（＝引いた直後）なら引かない。ゲスト側は guestDrew が相当 */
+    if(online && !isHost){ if(guestDrew){ autoNormalKey = ''; return; } }
+    else if(drawnCard){ autoNormalKey = ''; return; }
+    var hand = who === 'you' ? myHand : oppHand;
+    if(!hand.length){ autoNormalKey = ''; return; }
+    if(hasAnyPlayable(hand)){ autoNormalKey = ''; return; }
+    var key = who + '|' + hand.length + '|' + curColor + '|' + (top ? (top.c + top.t + (top.t === 'n' ? top.n : '')) : '') + '|' + deck.length;
+    if(key === autoNormalKey) return;
+    autoNormalKey = key;
+    if(who === 'you') setMsg('出せるカードがないので、自動で山札から1枚引きます。');
+    else setMsg(oppName() + 'は出せるカードがないので、自動で山札から1枚引く。');
+    coLater(function(){
+      if(over || roundOver || pendingDraw > 0 || pendingWild >= 0 || turn !== who) return;
+      if(online && !isHost){ if(guestDrew) return; }
+      else if(drawnCard) return;
+      var h2 = who === 'you' ? myHand : oppHand;
+      if(!h2.length || hasAnyPlayable(h2)) return;
+      if(online && !isHost) coKit.send({ type: 'coDraw' });
+      else drawAction(who);
+    }, 1050);
+  }
   function passTurn(who){
     if(over || roundOver || turn !== who || !drawnCard) return;
     drawnCard = null;
@@ -9626,7 +9684,7 @@ window.__stopColorone = function(){ coTimers.forEach(function(id){ clearTimeout(
     declared = { you: false, opp: false }; pendingAccuse = null; drawnCard = null; pendingWild = -1;
     pendingDraw = 0; pendingKind = null;
     turn = (round % 2 === 1) ? 'you' : 'opp'; dispTurn = turn;
-    log('ラウンド' + round + '開始。最初の場カードは ' + CNAMES[top.c] + ' の ' + cardLabel(top).n + '。');
+    log('対戦開始。最初の場カードは ' + CNAMES[top.c] + ' の ' + cardLabel(top).n + '。');
     setMsg(turn === 'you' ? 'あなたの番。色か数字が合うカードを出してね。' : oppName() + 'の番から始まります。');
     render();
     if(online && isHost) sendState();
@@ -9689,7 +9747,11 @@ window.__stopColorone = function(){ coTimers.forEach(function(id){ clearTimeout(
     pendingKind = (m.pendingKind === 'draw2' || m.pendingKind === 'wild4') ? m.pendingKind : null;
     pendingWild = -1;
     if(typeof m.msg === 'string' && m.msg) setMsg(m.msg);
+    /* 決着時はホスト視点の文面をそのまま使わず、自分の視点で勝敗を表示する（両者で勝敗が一致する） */
+    if(over && wins.you !== wins.opp) setMsg((wins.you > wins.opp ? '🏆 あなたの勝利！' : '相手の勝利。') + ' 「もう一戦する」か「最初からやり直す」でもう一戦できます。');
+    if(over && wins.you === wins.opp) setMsg('引き分けです。 「もう一戦する」か「最初からやり直す」でもう一戦できます。');
     render();
+    if(over) __showResultBanner('view-colorone', wins.you > wins.opp ? 'win' : (wins.you < wins.opp ? 'lose' : 'draw'), wins.you > wins.opp ? '手札を全部出し切った！ お見事でした。' : (wins.you < wins.opp ? '相手が手札を全部出し切った。もう一戦しよう！' : '互角の勝負でした。'), 'co|' + wins.you + '-' + wins.opp + '|' + myHand.length + '-' + oppHand.length);
     maybeAutoDrawPending(); /* ゲスト側：自分の手札で返せなければ自動で引く送信をする */
     var __newTopKey = top ? (top.c + '|' + top.t + '|' + (top.t === 'n' ? top.n : '')) : '';
     if(__newTopKey && __newTopKey !== __prevTopKey && top){
@@ -9770,14 +9832,20 @@ window.__stopColorone = function(){ coTimers.forEach(function(id){ clearTimeout(
     accuse('you');
   });
   document.getElementById('coNextBtn').addEventListener('click', function(){
-    if(online && !isHost){ coKit.send({ type: 'coNext' }); document.getElementById('coNextBtn').hidden = true; setMsg('ホストの次の配布を待っています…'); return; }
-    startRound();
+    if(online){
+      if(isHost){ coKit.send({ type: 'coReset' }); resetCo(); }
+      else { coKit.send({ type: 'coReqReset' }); document.getElementById('coNextBtn').hidden = true; setMsg('ホストの開始を待っています…'); }
+      return;
+    }
+    resetCo();
   });
   function resetCo(){
     __resetTurnFx('co');
+    __resetResultBanner('view-colorone');
+    autoNormalKey = ''; autoDrawKey = '';
     window.__stopColorone();
     wins = { you: 0, opp: 0 }; over = false; round = 0;
-    logEl.innerHTML = '<div>対戦開始！ 先に3勝した方の勝ち。</div>';
+    logEl.innerHTML = '<div>対戦開始！ 1回勝負です。</div>';
     if(online && !isHost){
       myHand = []; oppHand = []; top = null; roundOver = false; guestDrew = false; guestDrawnVal = null; accuseForYou = false;
       pendingDraw = 0; pendingKind = null;
@@ -9822,7 +9890,7 @@ window.__stopColorone = function(){ coTimers.forEach(function(id){ clearTimeout(
       else if(msg.type === 'coPass'){ if(isHost) passTurn('opp'); }
       else if(msg.type === 'coDeclare'){ if(isHost){ declared.opp = true; if(pendingAccuse === 'opp') pendingAccuse = null; log('相手「ワン！」'); render(); sendState(); } }
       else if(msg.type === 'coAccuse'){ if(isHost) accuse('opp'); }
-      else if(msg.type === 'coNext'){ if(isHost && roundOver && !over) startRound(); }
+      else if(msg.type === 'coNext'){ if(isHost){ coKit.send({ type: 'coReset' }); resetCo(); } }
       else if(msg.type === 'coReset'){ resetCo(); }
       else if(msg.type === 'coReqReset'){ if(isHost){ coKit.send({ type: 'coReset' }); resetCo(); } }
     }
@@ -9909,6 +9977,7 @@ window.__stopHilo = function(){ hlTimers.forEach(function(id){ clearTimeout(id);
     if(chips.you > chips.opp) res = '🏆 チップ勝負はあなたの勝ち！（' + chips.you + ' vs ' + chips.opp + '）';
     else if(chips.you < chips.opp) res = 'チップ勝負は' + oppName() + 'の勝ち。（' + chips.you + ' vs ' + chips.opp + '）';
     else res = 'チップ勝負は引き分け。（' + chips.you + ' vs ' + chips.opp + '）';
+    __showResultBanner('view-hilo', chips.you > chips.opp ? 'win' : (chips.you < chips.opp ? 'lose' : 'draw'), res, 'hl|' + chips.you + '-' + chips.opp);
     setMsg(res + ' 「最初からやり直す」でもう一戦できます。');
     log(res);
     if(chips.you > chips.opp) goalJingle(true);
@@ -10035,6 +10104,7 @@ window.__stopHilo = function(){ hlTimers.forEach(function(id){ clearTimeout(id);
       else if(chips.you < chips.opp) res = 'チップ勝負は相手の勝ち。（' + chips.you + ' vs ' + chips.opp + '）';
       else res = 'チップ勝負は引き分け。（' + chips.you + ' vs ' + chips.opp + '）';
       setMsg(res + ' 「最初からやり直す」でもう一戦できます。');
+      __showResultBanner('view-hilo', chips.you > chips.opp ? 'win' : (chips.you < chips.opp ? 'lose' : 'draw'), res, 'hl|' + chips.you + '-' + chips.opp);
     } else if(m.note) setMsg(m.note);
     render();
   }
@@ -10063,6 +10133,7 @@ window.__stopHilo = function(){ hlTimers.forEach(function(id){ clearTimeout(id);
   });
   function resetHl(){
     __resetTurnFx('hl');
+    __resetResultBanner('view-hilo');
     chips = { you: 1000, opp: 1000 }; round = 1; turnWho = 'you'; phase = 'bet'; over = false;
     bet = 0; streak = 0; curCard = null; nextCard = null; pendingWin = false; cpuBusy = false;
     newDeck();
@@ -10156,9 +10227,9 @@ window.__stopSevens = function(){ snTimers.forEach(function(id){ clearTimeout(id
   function playable(c){ return c.r === low[c.s] - 1 || c.r === high[c.s] + 1; }
   function myTurn(){ return turn === 'you' && !roundOver && !over; }
   function render(){
-    document.getElementById('snYouWins').textContent = wins.you;
-    document.getElementById('snOppWins').textContent = wins.opp;
-    document.getElementById('snTurn').textContent = over ? '決着' : (roundOver ? 'ラウンド終了' : (dispTurn === 'you' ? 'あなたの番' : oppName() + 'の番'));
+    document.getElementById('snYouWins').textContent = over ? (wins.you === wins.opp ? '—' : (wins.you > wins.opp ? '勝ち' : '負け')) : '—';
+    document.getElementById('snOppWins').textContent = over ? (wins.you === wins.opp ? '—' : (wins.opp > wins.you ? '勝ち' : '負け')) : '—';
+    document.getElementById('snTurn').textContent = over ? '決着' : (dispTurn === 'you' ? 'あなたの番' : oppName() + 'の番');
     document.getElementById('snYouPass').textContent = passes.you;
     document.getElementById('snOppPass').textContent = passes.opp;
     var oppCount = (online && !isHost) ? viewOppCount : hands.opp.length;
@@ -10198,7 +10269,7 @@ window.__stopSevens = function(){ snTimers.forEach(function(id){ clearTimeout(id
     });
     if(!hands.you.length) yc.innerHTML = '<span style="font-weight:800;opacity:.8;">手札なし（上がり）</span>';
     document.getElementById('snPassBtn').disabled = !myTurn();
-    document.getElementById('snNextBtn').hidden = !(roundOver && !over);
+    document.getElementById('snNextBtn').hidden = !over;
     fanify(document.getElementById('snOppCards'), true);
     fanify(document.getElementById('snYouCards'), false);
     tblTurn('sn', (over || roundOver) ? '' : dispTurn);
@@ -10218,16 +10289,12 @@ window.__stopSevens = function(){ snTimers.forEach(function(id){ clearTimeout(id
     turn = starter; dispTurn = starter; roundOver = false;
   }
   function endRound(winner, reason){
-    roundOver = true;
+    roundOver = true; over = true;
     wins[winner]++;
-    if(wins[winner] >= 3){
-      over = true;
-      sayBoth(function(nm){ return '🏆 ' + reason + ' ' + nm(winner) + 'の3勝で勝ち！（' + wins.you + ' - ' + wins.opp + '）'; }, true);
-      if(winner === 'you' && (!online || isHost)) goalJingle(true);
-    } else {
-      sayBoth(function(nm){ return reason + ' ' + nm(winner) + 'のラウンド勝利。（' + wins.you + ' - ' + wins.opp + '）「次のラウンドへ」で続けてね。'; }, true);
-    }
+    sayBoth(function(nm){ return '🏆 ' + reason + ' ' + nm(winner) + 'の勝ち！ 「もう一戦する」か「最初からやり直す」でもう一戦できます。'; }, true);
+    if(winner === 'you' && (!online || isHost)) goalJingle(true);
     render();
+    __showResultBanner('view-sevens', winner === 'you' ? 'win' : 'lose', reason + (winner === 'you' ? ' お見事でした。' : ' もう一戦しよう！'), 'sn|' + wins.you + '-' + wins.opp + '|' + hands.you.length + '-' + hands.opp.length);
     if(online && isHost) sendState();
   }
   function doPlay(w, c){
@@ -10300,8 +10367,12 @@ window.__stopSevens = function(){ snTimers.forEach(function(id){ clearTimeout(id
     maybeCpu();
   }
   document.getElementById('snNextBtn').addEventListener('click', function(){
-    if(online && !isHost){ snKit.send({ type: 'snNext' }); document.getElementById('snNextBtn').hidden = true; setMsg('ホストが次のラウンドを始めるのを待っています…'); return; }
-    startRound();
+    if(online){
+      if(isHost){ snKit.send({ type: 'snReset' }); resetSn(); }
+      else { snKit.send({ type: 'snReqReset' }); document.getElementById('snNextBtn').hidden = true; setMsg('ホストの開始を待っています…'); }
+      return;
+    }
+    resetSn();
   });
   function sendState(){
     if(!online || !isHost) return;
@@ -10339,6 +10410,7 @@ window.__stopSevens = function(){ snTimers.forEach(function(id){ clearTimeout(id
     if(m.noteLog) log(m.noteLog);
     if(m.note) setMsg(m.note);
     render();
+    if(over) __showResultBanner('view-sevens', wins.you > wins.opp ? 'win' : (wins.you < wins.opp ? 'lose' : 'draw'), wins.you > wins.opp ? 'お見事でした。' : (wins.you < wins.opp ? '相手の勝ち。もう一戦しよう！' : '互角の勝負でした。'), 'sn|' + wins.you + '-' + wins.opp + '|' + hands.you.length + '-' + viewOppCount);
     var __boardChanged = __prevLow.join(',') !== low.join(',') || __prevHigh.join(',') !== high.join(',');
     if(__boardChanged && viewOppCount < __prevOppCnt){
       __flyGhost({ fromRect: __rectOf(document.getElementById('snOppCards')), toRect: __rectOf(document.getElementById('snBoard')), html: '<span class="tc-r">?</span>', cls: 'tk-card back', dur: 480 });
@@ -10347,9 +10419,10 @@ window.__stopSevens = function(){ snTimers.forEach(function(id){ clearTimeout(id
   }
   function resetSn(){
     __resetTurnFx('sn');
+    __resetResultBanner('view-sevens');
     wins = { you: 0, opp: 0 }; over = false; starter = 'you'; busy = false;
     deal();
-    logEl.innerHTML = '<div>対戦開始！ 先に3勝した方の勝ち。</div>';
+    logEl.innerHTML = '<div>対戦開始！ 1回勝負です。</div>';
     setMsg(online && !isHost ? 'ホストの開始を待っています…' : 'カードが配られました。出せるカードが光っています。');
     render();
     if(online && isHost) sendState();
@@ -10384,7 +10457,7 @@ window.__stopSevens = function(){ snTimers.forEach(function(id){ clearTimeout(id
       if(msg.type === 'snState'){ if(!isHost) applyState(msg); }
       else if(msg.type === 'snPlay'){ if(isHost){ var c = cleanCard(msg.card); if(c) doPlay('opp', c); } }
       else if(msg.type === 'snPass'){ if(isHost) doPass('opp'); }
-      else if(msg.type === 'snNext'){ if(isHost) startRound(); }
+      else if(msg.type === 'snNext'){ if(isHost){ snKit.send({ type: 'snReset' }); resetSn(); } }
       else if(msg.type === 'snReset'){ resetSn(); }
       else if(msg.type === 'snReqReset'){ if(isHost){ snKit.send({ type: 'snReset' }); resetSn(); } }
     }
@@ -10561,9 +10634,9 @@ window.__stopDaifugo = function(){ dfTimers.forEach(function(id){ clearTimeout(i
     return { left: fr.left + (fr.width - total) / 2 + idx * (w + gap), top: fr.top, width: w, height: h };
   }
   function render(){
-    document.getElementById('dfYouWins').textContent = wins.you;
-    document.getElementById('dfOppWins').textContent = wins.opp;
-    document.getElementById('dfTurn').textContent = over ? '決着' : (roundOver ? 'ラウンド終了' : (dispTurn === 'you' ? 'あなたの番' : oppName() + 'の番'));
+    document.getElementById('dfYouWins').textContent = over ? (wins.you === wins.opp ? '—' : (wins.you > wins.opp ? '勝ち' : '負け')) : '—';
+    document.getElementById('dfOppWins').textContent = over ? (wins.you === wins.opp ? '—' : (wins.opp > wins.you ? '勝ち' : '負け')) : '—';
+    document.getElementById('dfTurn').textContent = over ? '決着' : (dispTurn === 'you' ? 'あなたの番' : oppName() + 'の番');
     var oppCount = (online && !isHost) ? viewOppCount : hands.opp.length;
     document.getElementById('dfOppCount').textContent = oppCount;
     document.getElementById('dfYouCount').textContent = hands.you.length;
@@ -10613,7 +10686,7 @@ window.__stopDaifugo = function(){ dfTimers.forEach(function(id){ clearTimeout(i
     var dfMidEl = document.getElementById('dfMid');
     if(dfMidEl) dfMidEl.classList.toggle('ready', !!(myTurn() && sel.length));
     document.getElementById('dfPassBtn').disabled = !(myTurn() && field);
-    document.getElementById('dfNextBtn').hidden = !(roundOver && !over);
+    document.getElementById('dfNextBtn').hidden = !over;
     fanify(document.getElementById('dfOppCards'), true);
     dfFanYou();
     tblTurn('df', (over || roundOver) ? '' : dispTurn);
@@ -10634,17 +10707,13 @@ window.__stopDaifugo = function(){ dfTimers.forEach(function(id){ clearTimeout(i
     turn = starter; dispTurn = starter; roundOver = false; sel = [];
   }
   function endRound(winner){
-    roundOver = true;
+    roundOver = true; over = true;
     wins[winner]++;
     sel = [];
-    if(wins[winner] >= 3){
-      over = true;
-      sayBoth(function(nm){ return '🏆 ' + nm(winner) + 'の3勝で勝ち！（' + wins.you + ' - ' + wins.opp + '）'; }, true);
-      if(winner === 'you' && (!online || isHost)) goalJingle(true);
-    } else {
-      sayBoth(function(nm){ return nm(winner) + 'が先に手札をなくしてラウンド勝利！（' + wins.you + ' - ' + wins.opp + '）「次のラウンドへ」で続けてね。'; }, true);
-    }
+    sayBoth(function(nm){ return '🏆 ' + nm(winner) + 'が先に手札をなくして勝ち！ 「もう一戦する」か「最初からやり直す」でもう一戦できます。'; }, true);
+    if(winner === 'you' && (!online || isHost)) goalJingle(true);
     render();
+    __showResultBanner('view-daifugo', winner === 'you' ? 'win' : 'lose', winner === 'you' ? '先に手札をなくした！ お見事でした。' : oppName() + 'が先に手札をなくした。もう一戦しよう！', 'df|' + wins.you + '-' + wins.opp + '|' + hands.you.length + '-' + hands.opp.length);
     if(online && isHost) sendState();
   }
   function doPlay(w, cards){
@@ -10820,8 +10889,12 @@ window.__stopDaifugo = function(){ dfTimers.forEach(function(id){ clearTimeout(i
     maybeCpu();
   }
   document.getElementById('dfNextBtn').addEventListener('click', function(){
-    if(online && !isHost){ dfKit.send({ type: 'dfNext' }); document.getElementById('dfNextBtn').hidden = true; setMsg('ホストが次のラウンドを始めるのを待っています…'); return; }
-    startRound();
+    if(online){
+      if(isHost){ dfKit.send({ type: 'dfReset' }); resetDf(); }
+      else { dfKit.send({ type: 'dfReqReset' }); document.getElementById('dfNextBtn').hidden = true; setMsg('ホストの開始を待っています…'); }
+      return;
+    }
+    resetDf();
   });
   function sendState(){
     if(!online || !isHost) return;
@@ -10864,6 +10937,7 @@ window.__stopDaifugo = function(){ dfTimers.forEach(function(id){ clearTimeout(i
     var __fieldChanged = JSON.stringify(m.field || null) !== JSON.stringify(window.__dfPrevField || null);
     window.__dfPrevField = m.field || null;
     render();
+    if(over) __showResultBanner('view-daifugo', wins.you > wins.opp ? 'win' : (wins.you < wins.opp ? 'lose' : 'draw'), wins.you > wins.opp ? '先に手札をなくした！ お見事でした。' : (wins.you < wins.opp ? '相手が先に手札をなくした。もう一戦しよう！' : '互角の勝負でした。'), 'df|' + wins.you + '-' + wins.opp + '|' + hands.you.length + '-' + viewOppCount);
     if(__fieldChanged && m.field && m.field.length && viewOppCount < __pOpp){
       var oppEl = document.getElementById('dfOppCards');
       m.field.forEach(function(fc0, fi){
@@ -10876,10 +10950,11 @@ window.__stopDaifugo = function(){ dfTimers.forEach(function(id){ clearTimeout(i
   }
   function resetDf(){
     __resetTurnFx('df');
+    __resetResultBanner('view-daifugo');
     clearAutoPass();
     wins = { you: 0, opp: 0 }; over = false; starter = 'you'; busy = false;
     deal();
-    logEl.innerHTML = '<div>対戦開始！ 先に3勝した方の勝ち。</div>';
+    logEl.innerHTML = '<div>対戦開始！ 1回勝負です。</div>';
     setMsg(online && !isHost ? 'ホストの開始を待っています…' : '38枚から16枚ずつ配りました。残り6枚は山札です。');
     render();
     if(online && isHost) sendState();
@@ -10914,7 +10989,7 @@ window.__stopDaifugo = function(){ dfTimers.forEach(function(id){ clearTimeout(i
       if(msg.type === 'dfState'){ if(!isHost) applyState(msg); }
       else if(msg.type === 'dfPlay'){ if(isHost){ var cs = cleanHand(msg.cards); if(cs.length) doPlay('opp', cs); } }
       else if(msg.type === 'dfPass'){ if(isHost) doPass('opp'); }
-      else if(msg.type === 'dfNext'){ if(isHost) startRound(); }
+      else if(msg.type === 'dfNext'){ if(isHost){ dfKit.send({ type: 'dfReset' }); resetDf(); } }
       else if(msg.type === 'dfReset'){ resetDf(); }
       else if(msg.type === 'dfReqReset'){ if(isHost){ dfKit.send({ type: 'dfReset' }); resetDf(); } }
     }
