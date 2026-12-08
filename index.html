@@ -568,6 +568,8 @@
   .tk-card.joker{background:linear-gradient(160deg,#2b1b4d,#4a2b85);color:#fff;border-color:#7a4fd0;}
   .tk-card.joker .tc-s{font-size:10px;}
   .tk-card.back{background:repeating-linear-gradient(45deg,#274b8f 0 6px,#1d3869 6px 12px);color:#bcd8f5;border-color:#12294d;}
+  /* スピード：出したカードの穴（補充カードがここに入る。他のカードは動かない） */
+  .tk-card.hole{background:rgba(127,150,170,.10);border:1.5px dashed rgba(127,150,170,.5);box-shadow:none;}
   button.tk-card.back{cursor:pointer;}
   button.tk-card.back:active{transform:scale(.95);}
   .tk-card.sel{outline:3px solid var(--gold);outline-offset:2px;}
@@ -1379,10 +1381,10 @@ try{
     </div>
     <div class="genre-filter" role="group" aria-label="ジャンルで絞り込み">
       <button type="button" class="genre-chip on" data-genre-filter="all" aria-pressed="true">すべて<span class="genre-n">22</span></button>
-      <button type="button" class="genre-chip" data-genre-filter="card" aria-pressed="false">カード<span class="genre-n">10</span></button>
+      <button type="button" class="genre-chip" data-genre-filter="action" aria-pressed="false">アクション<span class="genre-n">1</span></button>
+      <button type="button" class="genre-chip" data-genre-filter="card" aria-pressed="false">カード<span class="genre-n">11</span></button>
       <button type="button" class="genre-chip" data-genre-filter="janken" aria-pressed="false">じゃんけん<span class="genre-n">2</span></button>
       <button type="button" class="genre-chip" data-genre-filter="mind" aria-pressed="false">読み合い・心理戦<span class="genre-n">5</span></button>
-      <button type="button" class="genre-chip" data-genre-filter="action" aria-pressed="false">アクション<span class="genre-n">2</span></button>
       <button type="button" class="genre-chip" data-genre-filter="gamble" aria-pressed="false">賭け・運試し<span class="genre-n">3</span></button>
     </div>
     <div class="game-grid">
@@ -1395,26 +1397,7 @@ try{
         <button class="play-btn" type="button" data-open="hockey">エアホッケーで遊ぶ →</button>
       </article>
 
-
-      <article class="game-card" data-genre="janken">
-        <div class="card-head">
-          <div class="g-icon" aria-hidden="true">💣</div>
-          <h3>地雷階段レース</h3>
-        </div>
-        <p>相手の階段に地雷を3つ仕掛けて、じゃんけんで46段の階段を駆け上がるレース。グーで3段、チョキ・パーで6段。相手の地雷を踏むと10段下がる！</p>
-        <button class="play-btn" type="button" data-open="mine">遊ぶ →</button>
-      </article>
-
-      <article class="game-card" data-genre="janken">
-        <div class="card-head">
-          <div class="g-icon" aria-hidden="true">🗳️</div>
-          <h3>みんなの投票じゃんけん</h3>
-        </div>
-        <p>みんなの投票で作られた手札で戦うじゃんけん。投票の偏りを読めば、相手の手札の傾向が見えてくる。限られた8枚の切り方が勝負。</p>
-        <button class="play-btn" type="button" data-open="vote">遊ぶ →</button>
-      </article>
-
-      <article class="game-card" data-genre="card">
+<article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">🃏</div>
           <h3>ダブルメモリー神経衰弱</h3>
@@ -1423,7 +1406,7 @@ try{
         <button class="play-btn" type="button" data-open="dcon">遊ぶ →</button>
       </article>
 
-      <article class="game-card" data-genre="card">
+<article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">🎴</div>
           <h3>インディアンポーカー</h3>
@@ -1432,45 +1415,7 @@ try{
         <button class="play-btn" type="button" data-open="indian">遊ぶ →</button>
       </article>
 
-
-
-      <article class="game-card" data-genre="mind">
-        <div class="card-head">
-          <div class="g-icon" aria-hidden="true">🎁</div>
-          <h3>裏切り雀のつづら</h3>
-        </div>
-        <p>「強欲のつづら」と「堅実のつづら」、宝石を隠したのはどっち？ 隠す側と探す側を交互に担当し、賭金と倍率をめぐって読み合う6ラウンド勝負。</p>
-        <button class="play-btn" type="button" data-open="tsuzura">遊ぶ →</button>
-      </article>
-
-      <article class="game-card" data-genre="mind">
-        <div class="card-head">
-          <div class="g-icon" aria-hidden="true">🔐</div>
-          <h3>気分屋の金庫</h3>
-        </div>
-        <p>相手の金庫5面に「当たり」の鍵穴を仕掛け合い、自分の金庫を順に開錠していく。先に5面すべて開けてハートを取り出した方の勝ち。</p>
-        <button class="play-btn" type="button" data-open="safe">遊ぶ →</button>
-      </article>
-
-      <article class="game-card" data-genre="gamble">
-        <div class="card-head">
-          <div class="g-icon" aria-hidden="true">🧞</div>
-          <h3>金貨の魔人</h3>
-        </div>
-        <p>黄金・盗賊・魔人の3種の札を同時に出し合うと、金貨が4倍になったり90%奪われたり大荒れ。6戦×3ラウンドで金貨の多い方の勝ち。</p>
-        <button class="play-btn" type="button" data-open="genie">遊ぶ →</button>
-      </article>
-
-      <article class="game-card" data-genre="mind">
-        <div class="card-head">
-          <div class="g-icon" aria-hidden="true">🔮</div>
-          <h3>ESPカード当て</h3>
-        </div>
-        <p>丸・四角・星・十字・波の5枚の並びを当てる超能力テスト。出題と解答を交互に担当し、全6ラウンドの合計得点で勝負。</p>
-        <button class="play-btn" type="button" data-open="esp">遊ぶ →</button>
-      </article>
-
-      <article class="game-card" data-genre="card">
+<article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">🂡</div>
           <h3>極限ババ抜き</h3>
@@ -1479,43 +1424,7 @@ try{
         <button class="play-btn" type="button" data-open="baba">遊ぶ →</button>
       </article>
 
-      <article class="game-card" data-genre="mind">
-        <div class="card-head">
-          <div class="g-icon" aria-hidden="true">💿</div>
-          <h3>静寂のレコード</h3>
-        </div>
-        <p>「3分」「2分」「0秒」のレコード3枚を裏向きに並べ、相手に1枚選ばせる沈黙の心理戦。選んだ分数だけダメージがたまり、累計8点で敗北。</p>
-        <button class="play-btn" type="button" data-open="silence">遊ぶ →</button>
-      </article>
-
-      <article class="game-card" data-genre="gamble">
-        <div class="card-head">
-          <div class="g-icon" aria-hidden="true">🎲</div>
-          <h3>ダイスポーカー・エース</h3>
-        </div>
-        <p>9〜Aの6面ダイス5個で役を作るダイスポーカー。レイズと振り直しは各1回まで。振るたびにレートが15%上がる精算が勝負を荒らす。全5ゲーム勝負。</p>
-        <button class="play-btn" type="button" data-open="dice">遊ぶ →</button>
-      </article>
-
-      <article class="game-card" data-genre="mind">
-        <div class="card-head">
-          <div class="g-icon" aria-hidden="true">🏯</div>
-          <h3>城攻め合戦</h3>
-        </div>
-        <p>兵士1000人を北門・南門に割り振り、攻守交代でぶつけ合う同時公開の読み合い。上回った兵数だけポイントになる。全4ラウンド。</p>
-        <button class="play-btn" type="button" data-open="castle">遊ぶ →</button>
-      </article>
-
-      <article class="game-card" data-genre="gamble">
-        <div class="card-head">
-          <div class="g-icon" aria-hidden="true">⚔️</div>
-          <h3>生か死かルーレット</h3>
-        </div>
-        <p>30の穴に剣10本。上向き「生」なら賭け金の30倍を獲得、下向き「死」なら30倍を支払う。外れても賭け金は相手へ。破産か10ラウンドで決着。</p>
-        <button class="play-btn" type="button" data-open="roulette">遊ぶ →</button>
-      </article>
-
-      <article class="game-card" data-genre="card">
+<article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">♠️</div>
           <h3>強弱選択ポーカー</h3>
@@ -1524,7 +1433,7 @@ try{
         <button class="play-btn" type="button" data-open="choice">遊ぶ →</button>
       </article>
 
-      <article class="game-card" data-genre="card">
+<article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">🃏</div>
           <h3>ババ抜き</h3>
@@ -1533,7 +1442,7 @@ try{
         <button class="play-btn" type="button" data-open="oldmaid">遊ぶ →</button>
       </article>
 
-      <article class="game-card" data-genre="action">
+<article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">⚡</div>
           <h3>スピード</h3>
@@ -1542,7 +1451,7 @@ try{
         <button class="play-btn" type="button" data-open="speed">遊ぶ →</button>
       </article>
 
-      <article class="game-card" data-genre="card">
+<article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">🂡</div>
           <h3>ブラックジャック</h3>
@@ -1551,7 +1460,7 @@ try{
         <button class="play-btn" type="button" data-open="bj">遊ぶ →</button>
       </article>
 
-      <article class="game-card" data-genre="card">
+<article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">🎨</div>
           <h3>カラーワン</h3>
@@ -1560,7 +1469,7 @@ try{
         <button class="play-btn" type="button" data-open="colorone">遊ぶ →</button>
       </article>
 
-      <article class="game-card" data-genre="card">
+<article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">↕️</div>
           <h3>ハイ＆ロー</h3>
@@ -1569,7 +1478,7 @@ try{
         <button class="play-btn" type="button" data-open="hilo">遊ぶ →</button>
       </article>
 
-      <article class="game-card" data-genre="card">
+<article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">7️⃣</div>
           <h3>七並べ</h3>
@@ -1578,13 +1487,103 @@ try{
         <button class="play-btn" type="button" data-open="sevens">遊ぶ →</button>
       </article>
 
-      <article class="game-card" data-genre="card">
+<article class="game-card" data-genre="card">
         <div class="card-head">
           <div class="g-icon" aria-hidden="true">👑</div>
           <h3>大富豪</h3>
         </div>
         <p>38枚（3〜6なし＋ジョーカー2枚）で遊ぶ2人用ルール。同数出し・連番・革命に、パスすると山札から1枚引く駆け引き。先に手札をなくした方の勝ち、1回勝負。</p>
         <button class="play-btn" type="button" data-open="daifugo">遊ぶ →</button>
+      </article>
+
+<article class="game-card" data-genre="janken">
+        <div class="card-head">
+          <div class="g-icon" aria-hidden="true">💣</div>
+          <h3>地雷階段レース</h3>
+        </div>
+        <p>相手の階段に地雷を3つ仕掛けて、じゃんけんで46段の階段を駆け上がるレース。グーで3段、チョキ・パーで6段。相手の地雷を踏むと10段下がる！</p>
+        <button class="play-btn" type="button" data-open="mine">遊ぶ →</button>
+      </article>
+
+<article class="game-card" data-genre="janken">
+        <div class="card-head">
+          <div class="g-icon" aria-hidden="true">🗳️</div>
+          <h3>みんなの投票じゃんけん</h3>
+        </div>
+        <p>みんなの投票で作られた手札で戦うじゃんけん。投票の偏りを読めば、相手の手札の傾向が見えてくる。限られた8枚の切り方が勝負。</p>
+        <button class="play-btn" type="button" data-open="vote">遊ぶ →</button>
+      </article>
+
+<article class="game-card" data-genre="mind">
+        <div class="card-head">
+          <div class="g-icon" aria-hidden="true">🎁</div>
+          <h3>裏切り雀のつづら</h3>
+        </div>
+        <p>「強欲のつづら」と「堅実のつづら」、宝石を隠したのはどっち？ 隠す側と探す側を交互に担当し、賭金と倍率をめぐって読み合う6ラウンド勝負。</p>
+        <button class="play-btn" type="button" data-open="tsuzura">遊ぶ →</button>
+      </article>
+
+<article class="game-card" data-genre="mind">
+        <div class="card-head">
+          <div class="g-icon" aria-hidden="true">🔐</div>
+          <h3>気分屋の金庫</h3>
+        </div>
+        <p>相手の金庫5面に「当たり」の鍵穴を仕掛け合い、自分の金庫を順に開錠していく。先に5面すべて開けてハートを取り出した方の勝ち。</p>
+        <button class="play-btn" type="button" data-open="safe">遊ぶ →</button>
+      </article>
+
+<article class="game-card" data-genre="mind">
+        <div class="card-head">
+          <div class="g-icon" aria-hidden="true">🔮</div>
+          <h3>ESPカード当て</h3>
+        </div>
+        <p>丸・四角・星・十字・波の5枚の並びを当てる超能力テスト。出題と解答を交互に担当し、全6ラウンドの合計得点で勝負。</p>
+        <button class="play-btn" type="button" data-open="esp">遊ぶ →</button>
+      </article>
+
+<article class="game-card" data-genre="mind">
+        <div class="card-head">
+          <div class="g-icon" aria-hidden="true">💿</div>
+          <h3>静寂のレコード</h3>
+        </div>
+        <p>「3分」「2分」「0秒」のレコード3枚を裏向きに並べ、相手に1枚選ばせる沈黙の心理戦。選んだ分数だけダメージがたまり、累計8点で敗北。</p>
+        <button class="play-btn" type="button" data-open="silence">遊ぶ →</button>
+      </article>
+
+<article class="game-card" data-genre="mind">
+        <div class="card-head">
+          <div class="g-icon" aria-hidden="true">🏯</div>
+          <h3>城攻め合戦</h3>
+        </div>
+        <p>兵士1000人を北門・南門に割り振り、攻守交代でぶつけ合う同時公開の読み合い。上回った兵数だけポイントになる。全4ラウンド。</p>
+        <button class="play-btn" type="button" data-open="castle">遊ぶ →</button>
+      </article>
+
+<article class="game-card" data-genre="gamble">
+        <div class="card-head">
+          <div class="g-icon" aria-hidden="true">🧞</div>
+          <h3>金貨の魔人</h3>
+        </div>
+        <p>黄金・盗賊・魔人の3種の札を同時に出し合うと、金貨が4倍になったり90%奪われたり大荒れ。6戦×3ラウンドで金貨の多い方の勝ち。</p>
+        <button class="play-btn" type="button" data-open="genie">遊ぶ →</button>
+      </article>
+
+<article class="game-card" data-genre="gamble">
+        <div class="card-head">
+          <div class="g-icon" aria-hidden="true">🎲</div>
+          <h3>ダイスポーカー・エース</h3>
+        </div>
+        <p>9〜Aの6面ダイス5個で役を作るダイスポーカー。レイズと振り直しは各1回まで。振るたびにレートが15%上がる精算が勝負を荒らす。全5ゲーム勝負。</p>
+        <button class="play-btn" type="button" data-open="dice">遊ぶ →</button>
+      </article>
+
+<article class="game-card" data-genre="gamble">
+        <div class="card-head">
+          <div class="g-icon" aria-hidden="true">⚔️</div>
+          <h3>生か死かルーレット</h3>
+        </div>
+        <p>30の穴に剣10本。上向き「生」なら賭け金の30倍を獲得、下向き「死」なら30倍を支払う。外れても賭け金は相手へ。破産か10ラウンドで決着。</p>
+        <button class="play-btn" type="button" data-open="roulette">遊ぶ →</button>
       </article>
 
     </div>
@@ -8660,7 +8659,7 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
   var wins = { you: 0, opp: 0 }, over = false, started = false, lastWinner = null, gen = 0;
   var myHand = [], myStock = [], oppHand = [], oppStock = [], piles = [null, null];
   var selIdx = -1;
-  var viewOppHand = 0, viewOppTotal = 0;
+  var viewOppHand = 0, viewOppTotal = 0, viewOppSlots = null;
   var online = false, isHost = true;
   var msgEl = document.getElementById('spMsg'), logEl = document.getElementById('spLog');
   function oppName(){ return online ? '相手' : 'CPU'; }
@@ -8670,14 +8669,19 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
   function cardInner(c){ return '<span class="tc-r">' + rankLabel(c.r) + '</span><span class="tc-s">' + SUITS[c.s] + '</span>'; }
   function cardCls(c, big){ return 'tk-card' + (big ? ' big' : '') + ((c.s === 1 || c.s === 2) ? ' red' : ''); }
   function shuffleArr(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } }
-  /* 手札を数字の小さい順（Aが最小・Kが最大）に並べ替える。ゲストが位置でカードを指定して送るため、ホスト側の相手手札も同じ順序に揃える */
+  /* 初期配布時のみ、手札を数字の小さい順（Aが最小・Kが最大）に並べ替える。対戦中は出した位置を穴として固定し、補充カードがその穴に入るので並べ替えない */
   function sortHandArr(h){ h.sort(function(a, b){ return a.r - b.r || a.s - b.s; }); }
   function fits(c, top){ if(!c || !top) return false; var d = Math.abs(c.r - top.r); return d === 1 || d === 12; }
   function anyPlay(hand){ return hand.some(function(c){ return fits(c, piles[0]) || fits(c, piles[1]); }); }
-  function totalLeft(who){ return who === 'you' ? myHand.length + myStock.length : oppHand.length + oppStock.length; }
+  function handCount(H){ var n = 0; for(var i = 0; i < H.length; i++) if(H[i]) n++; return n; }
+  function totalLeft(who){ return who === 'you' ? handCount(myHand) + myStock.length : handCount(oppHand) + oppStock.length; }
   function oppDisp(){
-    if(online && !isHost) return { hand: viewOppHand, total: viewOppTotal };
-    return { hand: oppHand.length, total: totalLeft('opp') };
+    if(online && !isHost){
+      if(viewOppSlots) return { slots: viewOppSlots, total: viewOppTotal };
+      var a = []; for(var i = 0; i < viewOppHand; i++) a.push(1);
+      return { slots: a, total: viewOppTotal };
+    }
+    return { slots: oppHand.map(function(c){ return c ? 1 : 0; }), total: totalLeft('opp') };
   }
   function render(){
     document.getElementById('spYouWins').textContent = wins.you;
@@ -8687,12 +8691,13 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
     document.getElementById('spOppLeft').textContent = od.total;
     document.getElementById('spYouLeft').textContent = totalLeft('you');
     var oc = document.getElementById('spOppCards'); oc.innerHTML = '';
-    for(var i = 0; i < od.hand; i++){
-      var b = document.createElement('div'); b.className = 'tk-card back';
-      b.innerHTML = '<span class="tc-r">?</span>';
+    od.slots.forEach(function(has){
+      var b = document.createElement('div');
+      if(has){ b.className = 'tk-card back'; b.innerHTML = '<span class="tc-r">?</span>'; }
+      else { b.className = 'tk-card hole'; b.setAttribute('aria-hidden', 'true'); }
       oc.appendChild(b);
-    }
-    if(!od.hand) oc.innerHTML = '<span class="hint">手札なし</span>';
+    });
+    if(!od.slots.length) oc.innerHTML = '<span class="hint">手札なし</span>';
     [0, 1].forEach(function(p){
       var el = document.getElementById('spPile' + p); el.innerHTML = '';
       var btn = document.createElement('button');
@@ -8705,6 +8710,11 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
     });
     var yc = document.getElementById('spYouCards'); yc.innerHTML = '';
     myHand.forEach(function(c, i){
+      if(!c){
+        var h = document.createElement('div'); h.className = 'tk-card hole'; h.setAttribute('aria-hidden', 'true');
+        yc.appendChild(h);
+        return;
+      }
       var b = document.createElement('button');
       b.type = 'button'; b.className = cardCls(c, false) + (i === selIdx ? ' sel' : '');
       b.innerHTML = cardInner(c);
@@ -8769,10 +8779,14 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
     render();
     if(online && isHost) sendState();
   }
+  /* 補充カードは「出したカードの穴」の位置へ入れる。既存の手札カードは元の位置から動かさない。
+     山札が尽きて補充できない時は穴がそのまま残る（その場合も他のカードは動かさない） */
   function refill(who){
     var H = who === 'you' ? myHand : oppHand, S = who === 'you' ? myStock : oppStock;
-    while(H.length < 5 && S.length) H.push(S.pop());
-    sortHandArr(H);
+    for(var i = 0; i < H.length && S.length; i++){
+      if(!H[i]) H[i] = S.pop();
+    }
+    while(handCount(H) < 5 && S.length) H.push(S.pop());
   }
   function playCard(who, handIdx, pileIdx){
     if(over || !started) return false;
@@ -8783,7 +8797,7 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
     var __srcEl = who === 'you' ? document.getElementById('spYouCards').children[handIdx] : document.getElementById('spOppCards').children[handIdx];
     var __flyO = { fromRect: __rectOf(__srcEl), toRect: __rectOf(document.getElementById('spPile' + pileIdx)), html: cardInner(c), cls: cardCls(c, true), dur: 190 };
     if(who === 'opp'){ __flyO.html = '<span class="tc-r">?</span>'; __flyO.cls = 'tk-card back'; __flyO.flipHtml = cardInner(c); __flyO.flipCls = cardCls(c, true); }
-    H.splice(handIdx, 1);
+    H[handIdx] = null; /* 出した位置は穴として残し、refillがその穴へ補充カードを入れる */
     __flyGhost(__flyO);
     piles[pileIdx] = c;
     refill(who);
@@ -8844,7 +8858,7 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
   }
   function sendState(){
     if(!online || !isHost) return;
-    spKit.send({ type: 'spState', piles: piles, yourHand: oppHand.slice(), yourStock: oppStock.length, oppHandCount: myHand.length, oppTotal: totalLeft('you'), winsYou: wins.opp, winsOpp: wins.you, over: over, started: started, winner: lastWinner === 'opp' ? 'you' : (lastWinner === 'you' ? 'opp' : null), msg: msgEl.textContent });
+    spKit.send({ type: 'spState', piles: piles, yourHand: oppHand.slice(), yourStock: oppStock.length, oppHandCount: handCount(myHand), oppSlots: myHand.map(function(c){ return c ? 1 : 0; }), oppTotal: totalLeft('you'), winsYou: wins.opp, winsOpp: wins.you, over: over, started: started, winner: lastWinner === 'opp' ? 'you' : (lastWinner === 'you' ? 'opp' : null), msg: msgEl.textContent });
   }
   function cleanCard(c){
     if(!c || typeof c !== 'object') return null;
@@ -8854,12 +8868,12 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
   }
   function applyState(m){
     if(!m) return;
-    if(Array.isArray(m.yourHand)) myHand = m.yourHand.map(cleanCard).filter(function(c){ return !!c; });
-    sortHandArr(myHand);
+    if(Array.isArray(m.yourHand)) myHand = m.yourHand.map(cleanCard); /* null（穴）の位置もそのまま受け取り、並べ替えたり詰めたりしない */
     myStock = [];
     var ns = parseInt(m.yourStock, 10) || 0;
     for(var i = 0; i < ns; i++) myStock.push({ s: 0, r: 1 });
     viewOppHand = parseInt(m.oppHandCount, 10) || 0;
+    viewOppSlots = Array.isArray(m.oppSlots) ? m.oppSlots.map(function(v){ return v ? 1 : 0; }) : null;
     viewOppTotal = parseInt(m.oppTotal, 10) || 0;
     if(Array.isArray(m.piles)) piles = [cleanCard(m.piles[0]), cleanCard(m.piles[1])];
     wins.you = parseInt(m.winsYou, 10) || 0;
@@ -8889,7 +8903,7 @@ window.__stopSpeed = function(){ spTimers.forEach(function(id){ clearTimeout(id)
     wins = { you: 0, opp: 0 }; over = false; started = false; gen++;
     logEl.innerHTML = '<div>対戦開始！ 先に手札＋山札を全部なくした方の勝ち。</div>';
     if(online && !isHost){
-      myHand = []; myStock = []; piles = [null, null]; viewOppHand = 0; viewOppTotal = 0;
+      myHand = []; myStock = []; piles = [null, null]; viewOppHand = 0; viewOppTotal = 0; viewOppSlots = null;
       setMsg('ホストの開始を待っています…');
       render();
       return;
