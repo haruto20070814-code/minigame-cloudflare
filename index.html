@@ -1378,12 +1378,16 @@ try{
       <button id="setBgm" class="switch" type="button" role="switch" aria-checked="true" aria-label="BGMのオン・オフ"><span class="switch-knob"></span></button>
     </div>
     <div class="settings-row settings-row-col settings-vol">
-      <div class="vol-head"><span class="settings-name">音量</span><span class="vol-value" id="bgmVolVal">70%</span></div>
+      <div class="vol-head"><span class="settings-name">BGMの音量</span><span class="vol-value" id="bgmVolVal">70%</span></div>
       <input id="bgmVol" class="vol-slider" type="range" min="0" max="100" step="1" value="70" aria-label="BGMの音量">
     </div>
     <div class="settings-row">
       <div class="settings-txt"><span class="settings-name">効果音</span><span class="settings-desc">ゲーム中の音すべて</span></div>
       <button id="setSe" class="switch" type="button" role="switch" aria-checked="true" aria-label="効果音のオン・オフ"><span class="switch-knob"></span></button>
+    </div>
+    <div class="settings-row settings-row-col settings-vol">
+      <div class="vol-head"><span class="settings-name">効果音の音量</span><span class="vol-value" id="seVolVal">100%</span></div>
+      <input id="seVol" class="vol-slider" type="range" min="0" max="100" step="1" value="100" style="--p:100%" aria-label="効果音の音量">
     </div>
     <div class="settings-row settings-row-col">
       <div class="settings-txt"><span class="settings-name">背景テーマ</span><span class="settings-desc">画面全体の配色</span></div>
@@ -3164,14 +3168,22 @@ var ctx = canvas.getContext('2d');
 /* ============ サウンド（WebAudioの短いビープ） ============ */
 var audioCtx = null, soundOn = true;
 var SOUND_BOOST = 4.0; // 全体の音量ブースト（効果音は以前の約2/3の大きさに調整）
+/* 効果音の音量（設定パネルで調整・保存。100%＝従来の大きさ。beep／noiseBurst／ドア音すべてに効く） */
+var seVolPct = 100;
+try{
+  var savedSeVol = localStorage.getItem('minigameHub.seVolume');
+  if(savedSeVol !== null && savedSeVol !== ''){ var spv = parseInt(savedSeVol, 10); if(!isNaN(spv)) seVolPct = Math.min(100, Math.max(0, spv)); }
+}catch(e){}
+function seVolScale(){ return seVolPct / 100; }
 function beep(freq, dur, vol, type){
   if(!soundOn) return;
+  if(seVolPct <= 0) return;
   try{
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if(audioCtx.state === 'suspended') audioCtx.resume();
     var o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = type || 'square'; o.frequency.value = freq;
-    var loudVol = Math.min(0.98, (vol || 0.05) * SOUND_BOOST);
+    var loudVol = Math.min(0.98, (vol || 0.05) * SOUND_BOOST * seVolScale());
     g.gain.setValueAtTime(loudVol, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
     o.connect(g); g.connect(audioCtx.destination);
@@ -3181,6 +3193,7 @@ function beep(freq, dur, vol, type){
 /* ゴール時の派手なファンファーレ：低音ドン＋ノイズバースト＋二重アルペジオ＋フィニッシュコード＋キラキラ */
 function noiseBurst(delay, dur, vol){
   if(!soundOn) return;
+  if(seVolPct <= 0) return;
   setTimeout(function(){
     try{
       if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -3191,7 +3204,7 @@ function noiseBurst(delay, dur, vol){
       for(var i = 0; i < len; i++){ d[i] = (Math.random() * 2 - 1) * (1 - i / len); }
       var src = audioCtx.createBufferSource(); src.buffer = buf;
       var g = audioCtx.createGain();
-      var v = Math.min(0.9, vol * SOUND_BOOST);
+      var v = Math.min(0.9, vol * SOUND_BOOST * seVolScale());
       g.gain.setValueAtTime(v, audioCtx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
       var f = audioCtx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 900;
@@ -11076,8 +11089,31 @@ try{
   if(savedVol !== null && savedVol !== ''){ var pv = parseInt(savedVol, 10); if(!isNaN(pv)) bgmVolPct = Math.min(100, Math.max(0, pv)); }
 }catch(e){}
 var bgmAudio = document.getElementById('bgmAudio');
+/* iOS Safariでは audio要素の volume プロパティが無視され端末音量に固定されるため、
+   BGMは WebAudio の GainNode 経由で鳴らし、音量はゲインで制御する。
+   ゲイン経路を作れない環境では従来どおり要素の volume にフォールバックする。 */
+var bgmGain = null, bgmSource = null;
+function ensureBgmGraph(){
+  if(bgmSource || !bgmAudio) return bgmGain;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    var g = audioCtx.createGain();
+    g.gain.value = bgmVolPct / 100;
+    var src = audioCtx.createMediaElementSource(bgmAudio);
+    src.connect(g);
+    g.connect(audioCtx.destination);
+    bgmGain = g; bgmSource = src;
+    bgmAudio.volume = 1; /* 二重に絞らないよう要素側は最大に固定し、音量はゲインで制御する */
+  }catch(e){ bgmGain = null; bgmSource = null; }
+  return bgmGain;
+}
 function applyBgmVolume(){
-  if(bgmAudio) bgmAudio.volume = bgmVolPct / 100;
+  if(bgmGain && audioCtx){
+    try{ bgmGain.gain.setTargetAtTime(bgmVolPct / 100, audioCtx.currentTime, 0.03); }
+    catch(e){ bgmGain.gain.value = bgmVolPct / 100; }
+  } else if(bgmAudio){
+    bgmAudio.volume = bgmVolPct / 100;
+  }
   var slider = document.getElementById('bgmVol'), val = document.getElementById('bgmVolVal');
   if(slider){ slider.value = String(bgmVolPct); slider.style.setProperty('--p', bgmVolPct + '%'); }
   if(val) val.textContent = bgmVolPct + '%';
@@ -11090,8 +11126,27 @@ function setBgmVolume(pct){
   applyBgmVolume();
 }
 applyBgmVolume();
+/* ============ 効果音の音量（BGMと同じ方式：スライダーで調整し、保存して次回も引き継ぐ） ============
+   効果音は全てWebAudio生成なので、beep／noiseBurst／ドア音のゲインに seVolScale() を掛けるだけで
+   iOSでも確実に効く（要素のvolumeプロパティは使っていない）。 */
+function applySeVolume(){
+  var slider = document.getElementById('seVol'), val = document.getElementById('seVolVal');
+  if(slider){ slider.value = String(seVolPct); slider.style.setProperty('--p', seVolPct + '%'); }
+  if(val) val.textContent = seVolPct + '%';
+}
+function setSeVolume(pct){
+  pct = parseInt(pct, 10);
+  if(isNaN(pct)) return;
+  seVolPct = Math.min(100, Math.max(0, pct));
+  try{ localStorage.setItem('minigameHub.seVolume', String(seVolPct)); }catch(e){}
+  applySeVolume();
+}
+applySeVolume();
 function bgmStart(){
   if(!bgmOn || !bgmAudio) return; /* 設定でBGMオフのときは開始しない */
+  ensureBgmGraph(); /* ゲイン経路を用意してから鳴らす（音量が効くように） */
+  try{ if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }catch(e){}
+  applyBgmVolume();
   try{
     var p = bgmAudio.play();
     if(p && p.catch) p.catch(function(){});
@@ -11112,6 +11167,7 @@ function bgmSetView(name){}
 function doorSound(){
   try{
     if(!audioCtx || !soundOn) return; /* 効果音オフのときはドア音も鳴らさない */
+    if(seVolPct <= 0) return; /* 効果音量0%のときもドア音は鳴らさない */
     var t = audioCtx.currentTime;
     /* シュッという送風ノイズ（バンドパスを掃引） */
     var len = Math.floor(audioCtx.sampleRate * 0.55);
@@ -11123,7 +11179,7 @@ function doorSound(){
     f.frequency.setValueAtTime(500, t);
     f.frequency.exponentialRampToValueAtTime(2400, t + 0.28);
     f.frequency.exponentialRampToValueAtTime(700, t + 0.55);
-    var g = audioCtx.createGain(); g.gain.value = 0.09;
+    var g = audioCtx.createGain(); g.gain.value = 0.09 * seVolScale();
     src.connect(f); f.connect(g); g.connect(audioCtx.destination);
     src.start(t);
     /* 入店チャイム（2音） */
@@ -11132,7 +11188,7 @@ function doorSound(){
       o.type = 'sine'; o.frequency.value = pair[0];
       var st = t + 0.05 + pair[1];
       og.gain.setValueAtTime(0.0001, st);
-      og.gain.exponentialRampToValueAtTime(0.07, st + 0.03);
+      og.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.07 * seVolScale()), st + 0.03);
       og.gain.exponentialRampToValueAtTime(0.0001, st + 0.55);
       o.connect(og); og.connect(audioCtx.destination);
       o.start(st); o.stop(st + 0.6);
@@ -11189,6 +11245,7 @@ function syncSettingsUI(){
   if(b) b.setAttribute('aria-checked', bgmOn ? 'true' : 'false');
   if(s) s.setAttribute('aria-checked', seOn ? 'true' : 'false');
   applyBgmVolume();
+  applySeVolume();
   applyTheme();
 }
 function setBgmOn(on){
@@ -11224,6 +11281,15 @@ function setTheme(t){
   if(bgmVolSlider){
     bgmVolSlider.addEventListener('input', function(){ setBgmVolume(bgmVolSlider.value); });
     bgmVolSlider.addEventListener('change', function(){ setBgmVolume(bgmVolSlider.value); });
+  }
+  var seVolSlider = document.getElementById('seVol');
+  if(seVolSlider){
+    seVolSlider.addEventListener('input', function(){ setSeVolume(seVolSlider.value); });
+    seVolSlider.addEventListener('change', function(){
+      setSeVolume(seVolSlider.value);
+      /* 効果音は鳴り続けていないので、指を離したタイミングで試し鳴らしして大きさを確認できるようにする */
+      if(seOn && seVolPct > 0){ beep(660, .08, .06, 'square'); setTimeout(function(){ beep(880, .1, .06, 'square'); }, 95); }
+    });
   }
   /* クレジットの開閉（シェブロンで畳む／広げる） */
   var creditToggle = document.getElementById('creditToggle'), creditBody = document.getElementById('creditBody');
