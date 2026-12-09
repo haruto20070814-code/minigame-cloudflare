@@ -285,6 +285,8 @@
   @media (prefers-reduced-motion: reduce){
     #view-hockey .table-wrap.goal-flash-red,#view-hockey .table-wrap.goal-flash-blue,#view-hockey .side.goal-pop{animation:none;}
   }
+  /* エアホッケー対戦中は画面を固定する（スクロール／引っ張り更新を止める） */
+  html.hk-lock,body.hk-lock{overflow:hidden;overscroll-behavior:none;}
   /* ===== 対戦ゲーム共通メッセージ ===== */
   .lf-msg{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:11px 14px;box-shadow:var(--shadow);font-size:14px;font-weight:700;line-height:1.6;min-height:52px;display:flex;align-items:center;}
   .lf-msg.pop{border-color:var(--gold);}
@@ -1648,7 +1650,7 @@ try{
         <li><b>スマホ・タブレット：</b>自分の陣地を指でなぞるとマレットが追いかけてきます。速く払うように動かすと強いシュートが打てます。</li>
         <li><b>PC：</b>マウスで操作。キーボードでも動かせます。</li>
         <li>パックは壁とマレットに当たって跳ね返ります。自陣のゴール（中央の開口部）に入ると相手の得点です。</li>
-        <li>ゴールが決まると、光と音の演出のあとゲームは止まります。<b>画面をタップすると再開</b>します。</li>
+        <li>ゴールが決まると、光と音の演出のあと、パックがセンターで止まります。<b>タップすると</b>、失点した側へ向けてサーブして再開します。</li>
         <li>マレットはセンターラインを越えられません。</li>
       </ul>
     </div>
@@ -3154,6 +3156,7 @@ var W = 420, H = 680;
 var GOAL_W = 150;               // ゴールの開口幅
 var WIN_SCORE = 7;
 var PUCK_R = 13, MALLET_R = 26;
+var TOP_HOME_Y = 170;           // 上（青）のスタート／待機位置：センターから離れた自陣寄り
 
 var canvas = document.getElementById('game');
 var ctx = canvas.getContext('2d');
@@ -3260,12 +3263,16 @@ var serveTimer = 0;             // ゴール後の停止時間(ms)
 var puck = { x: W/2, y: H/2, vx: 0, vy: 0 };
 var mallets = {
   bottom: { x: W/2, y: H-110, vx: 0, vy: 0, tx: W/2, ty: H-110, active:false },
-  top:    { x: W/2, y: 110,   vx: 0, vy: 0, tx: W/2, ty: 110,   active:false }
+  top:    { x: W/2, y: TOP_HOME_Y, vx: 0, vy: 0, tx: W/2, ty: TOP_HOME_Y, active:false }
 };
 var score = { bottom: 0, top: 0 };
 var keys = {};
-var waitTap = false;            // ゴール後：演出終了後のタップまで再開しない
-var pendingServeDir = 'bottom'; // タップ後にサーブする方向
+var waitTap = false;            // ゴール後：タップで再開するまで待つ
+var tapReadyAt = 0;             // ゴール演出が終わってタップを受け付ける時刻(performance.now基準)
+var pendingServeDir = 'bottom'; // タップ再開時にパックを打ち出す方向（失点した側）
+var openingPushUntil = 0;       // ラリー開始直後：青(CPU)の最初の押し出しを緩める期間の期限
+var openingPushDone = false;    // 青が最初の押し出しを終えたら通常の強さに戻す
+function openingPushActive(){ return mode === 'cpu' && !openingPushDone && performance.now() < openingPushUntil; }
 
 /* オンライン用 */
 var ws = null, myRole = null;   // 'p1'=ホスト(下/赤) | 'p2'=ゲスト(上/青)
@@ -3281,15 +3288,18 @@ function resetPuck(toward){
   puck.vx = Math.sin(ang) * sp;
   puck.vy = (toward === 'top' ? -1 : 1) * Math.cos(ang) * sp;
   serveTimer = 650;
+  /* このラリーで青が最初に押し出すときだけ勢いを緩める */
+  openingPushUntil = performance.now() + 3000;
+  openingPushDone = false;
 }
 function resetMallets(){
   mallets.bottom.x = mallets.bottom.tx = W/2; mallets.bottom.y = mallets.bottom.ty = H-110;
-  mallets.top.x = mallets.top.tx = W/2; mallets.top.y = mallets.top.ty = 110;
+  mallets.top.x = mallets.top.tx = W/2; mallets.top.y = mallets.top.ty = TOP_HOME_Y;
   mallets.bottom.vx = mallets.bottom.vy = mallets.top.vx = mallets.top.vy = 0;
 }
 function fullReset(){
   __resetResultBanner('view-hockey');
-  score.bottom = 0; score.top = 0; finished = false; waitTap = false;
+  score.bottom = 0; score.top = 0; finished = false; waitTap = false; tapReadyAt = 0;
   resetMallets(); resetPuck(Math.random() < .5 ? 'top' : 'bottom');
   updateScoreUI();
 }
@@ -3574,7 +3584,7 @@ function draw(){
       ctx.shadowBlur = 0;
     }
   }
-  /* ゴール後：演出が終わったら「タップで再開」を点滅表示（タップされるまで再開しない） */
+  /* ゴール後：演出が終わったらパックはセンターで静止し、タップで再開する */
   if(waitTap && !goalFlashStart && running && !finished){
     var pulseA = 0.6 + 0.4 * Math.sin(performance.now() / 300);
     ctx.save();
@@ -3583,7 +3593,7 @@ function draw(){
     ctx.font = '800 21px "M PLUS Rounded 1c", sans-serif';
     ctx.shadowColor = LT ? 'rgba(216,27,96,.5)' : '#ff2ec4'; ctx.shadowBlur = LT ? 8 : 18;
     ctx.fillStyle = LT ? '#22364a' : '#ffffff';
-    ctx.fillText((mode === 'online' && myRole === 'p2') ? 'ホストのタップで再開します' : 'タップで再開', W/2, H/2 + 98);
+    ctx.fillText('タップで再開', W/2, H/2 + 98);
     ctx.restore();
     ctx.shadowBlur = 0;
   }
@@ -3636,6 +3646,13 @@ function collide(m){
       puck.vx += m.vx * 0.55; puck.vy += m.vy * 0.55;
       var sp = Math.hypot(puck.vx, puck.vy), MAX = 21;
       if(sp > MAX){ puck.vx = puck.vx/sp*MAX; puck.vy = puck.vy/sp*MAX; }
+      /* ラリー最初に青(CPU)が押し出す一押しだけ、勢いを緩める（押し出し自体はそのまま） */
+      if(m === mallets.top && openingPushActive()){
+        puck.vx *= 0.62; puck.vy *= 0.62;
+        var osp = Math.hypot(puck.vx, puck.vy), OMAX = 8;
+        if(osp > OMAX){ puck.vx = puck.vx/osp*OMAX; puck.vy = puck.vy/osp*OMAX; }
+        openingPushDone = true;
+      }
       beep(190 + Math.min(500, sp*22), .05, .045, 'triangle');
     }
   }
@@ -3673,7 +3690,7 @@ function stepPhysics(dt){
   if(puck.y < PUCK_R && !inGoalX){ puck.y = PUCK_R; puck.vy = Math.abs(puck.vy); }
   if(puck.y > H - PUCK_R && !inGoalX){ puck.y = H - PUCK_R; puck.vy = -Math.abs(puck.vy); }
 
-  /* ゴール後のタップ待ち中は、パックをマレットで押し出せないようにする */
+  /* ゴール後の演出中（タップ待ち）は、パックをマレットで押し出せないようにする */
   if(!waitTap){
     collide(mallets.bottom);
     collide(mallets.top);
@@ -3688,7 +3705,7 @@ function goal(scorer){ // scorer: 得点した側
   triggerGoalFX(scorer, isWinGoal);
   goalJingle(isWinGoal);
   if(score[scorer] >= WIN_SCORE){
-    finished = true; running = false;
+    finished = true; running = false; waitTap = false; tapReadyAt = 0;
     var iWon;
     if(mode === 'online') iWon = (myRole === 'p1' && scorer === 'bottom') || (myRole === 'p2' && scorer === 'top');
     else iWon = scorer === 'bottom';
@@ -3703,38 +3720,39 @@ function goal(scorer){ // scorer: 得点した側
     if(mode === 'online' && myRole === 'p1') sendState(true);
     return;
   }
-  /* ゴール演出が終わって、画面をタッチするまで再開しない */
+  /* ゴール演出が終わったら、パックはセンターで静止してタップを待つ。タップで失点した側へサーブして再開 */
   pendingServeDir = scorer === 'bottom' ? 'top' : 'bottom';
   waitTap = true;
+  tapReadyAt = performance.now() + GOAL_FX_MS + 350;
   puck.x = W/2; puck.y = H/2; puck.vx = 0; puck.vy = 0;
   serveTimer = 1e9;
   setMatchState('ゴール！');
+  setTimeout(function(){ if(waitTap && !finished && running) setMatchState('タップで再開'); }, GOAL_FX_MS + 350);
   if(mode === 'online' && myRole === 'p1') sendState(true);
 }
 
-/* ゴール後のタップ再開：演出（GOAL_FX_MS）が終わる前のタップでは再開しない */
-function servePendingPuck(){
-  var sp = 3.2, ang = (Math.random()*0.7 - 0.35);
-  puck.vx = Math.sin(ang) * sp;
-  puck.vy = (pendingServeDir === 'top' ? -1 : 1) * Math.cos(ang) * sp;
-  serveTimer = 350;
-}
+/* ゴール後の再開：演出が終わったあと、タップされたら失点した側へ向けてサーブする */
 function tryResumeAfterGoal(){
   if(!waitTap || finished || !running) return;
-  if(mode === 'online' && myRole === 'p2') return; // ゲストはホストの再開を待つ
-  if(goalFlashStart && performance.now() - goalFlashStart < GOAL_FX_MS) return; // 演出中はまだ再開しない
-  waitTap = false;
-  servePendingPuck();
+  if(mode === 'online' && myRole === 'p2') return; // ゲストはホストのタップ再開に同期する
+  if(tapReadyAt && performance.now() < tapReadyAt) return; // ゴール演出が終わるまでは再開しない
+  waitTap = false; tapReadyAt = 0;
+  resetPuck(pendingServeDir);
   setMatchState('対戦中');
   beep(660, .07, .05);
+  if(mode === 'online' && myRole === 'p1') sendState(true);
 }
 
 /* ============ CPU ============ */
 function cpuThink(dt){
   var m = mallets.top;
   var diff = 0.8;
-  var speed = 5.4 * diff;
-  if(puck.y < H * 0.55 && puck.vy < 6){
+  /* 最初の押し出しの間だけ、青の寄る速さも少し落として勢いを付けすぎない */
+  var speed = openingPushActive() ? 3.0 : 5.4 * diff;
+  if(waitTap){
+    /* ゴール後のタップ待ち中はセンターのパックに寄らず、スタート位置で待機する */
+    m.tx = W/2; m.ty = TOP_HOME_Y;
+  } else if(puck.y < H * 0.55 && puck.vy < 6){
     /* 攻め：パックの少し上を狙う */
     m.tx = puck.x + clamp(puck.vx * 6, -26, 26);
     m.ty = puck.y - PUCK_R - MALLET_R + 10;
@@ -3790,6 +3808,35 @@ canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 /* テーブルの余白など、キャンバス外のタップでもゴール後に再開できるように */
 document.querySelector('.table-wrap').addEventListener('pointerdown', function(){ tryResumeAfterGoal(); });
+/* 対戦中（hk-lock中）はタッチスクロール自体を止めて画面を固定する */
+document.addEventListener('touchmove', function(e){
+  if(document.body.classList.contains('hk-lock')) e.preventDefault();
+}, { passive: false });
+
+/* 画面固定の吸着：固定を始める前に、写真の位置へスクロールし直してから固定する。
+   ページのいちばん上まで上げると盤面の下側が画面の外に出て触れなくなるため、
+   盤面（table-wrap）の下端が画面の下端に合う位置に合わせる。
+   ずれた位置のまま固まって動けなくなるのを防ぎ、固定中にずれた場合も即座にこの位置へ戻す */
+var hkLockY = null;
+function hkSnapToGame(){
+  var v = document.getElementById('view-hockey');
+  if(!v) return;
+  var viewTopAbs = v.getBoundingClientRect().top + window.pageYOffset;
+  var target = viewTopAbs;
+  var wrap = v.querySelector('.table-wrap');
+  if(wrap){
+    var vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+    var wrapBottomAbs = wrap.getBoundingClientRect().bottom + window.pageYOffset;
+    /* 盤面の下端が画面の下端に合う位置。盤面が画面に収まる場合はビューの先頭に合わせる */
+    target = Math.max(viewTopAbs, wrapBottomAbs - vh + 6);
+  }
+  hkLockY = Math.max(0, Math.round(target));
+  window.scrollTo(0, hkLockY);
+}
+window.addEventListener('scroll', function(){
+  if(hkLockY === null || !document.body.classList.contains('hk-lock')) return;
+  if(window.pageXOffset !== 0 || window.pageYOffset !== hkLockY) window.scrollTo(0, hkLockY);
+}, { passive: true });
 
 window.addEventListener('keydown', function(e){
   keys[e.key.toLowerCase()] = true;
@@ -3830,6 +3877,16 @@ function loop(t){
     }
     if(mode === 'online' && myRole === 'p2') sendMoveThrottled(t);
   }
+  /* 対戦中は画面を固定する（プレイ中のスクロールで画面が動かないように）。
+     固定し始める瞬間にまずゲーム画面の正しい位置へ吸着させ、ずれた状態では固定しない */
+  var hkViewEl = document.getElementById('view-hockey');
+  var hkLock = !!(running && !finished && hkViewEl && !hkViewEl.hidden);
+  if(document.body.classList.contains('hk-lock') !== hkLock){
+    if(hkLock) hkSnapToGame();
+    else hkLockY = null;
+    document.body.classList.toggle('hk-lock', hkLock);
+    document.documentElement.classList.toggle('hk-lock', hkLock);
+  }
   draw();
 }
 requestAnimationFrame(loop);
@@ -3849,9 +3906,9 @@ function guestStep(dt){
         var gWin = score.top >= WIN_SCORE || score.bottom >= WIN_SCORE;
         triggerGoalFX(gScorer, gWin);
         goalJingle(gWin);
-        if(!gWin) waitTap = true; // 表示用：ホストがタップするまで再開しない
+        if(!gWin) waitTap = true; // 表示用：ホストがタップで再開するまで
       }
-      if(waitTap && Math.hypot(puck.x - W/2, puck.y - H/2) > 46) waitTap = false; // ホストが再開した
+      if(waitTap && Math.hypot(puck.x - W/2, puck.y - H/2) > 46) waitTap = false; // ホストがタップで再開した
     }
     if(netState.fin && !finished){ finished = true; running = false; var hkIWon = (myRole === 'p2') ? (score.top >= WIN_SCORE) : (score.bottom >= WIN_SCORE); __showResultBanner('view-hockey', hkIWon ? 'win' : 'lose', '最終スコア　上 ' + score.top + ' － ' + score.bottom + ' 下', 'hk|' + score.top + '-' + score.bottom); }
   }
@@ -6353,7 +6410,8 @@ window.__stopBaba = function(){ bbTimers.forEach(function(id){ clearTimeout(id);
   var fxToken = 0, fxTurnKey = '', lastResultKey = '', nextPending = false, pendingRound = -1, nextPokeToken = 0;
   /* 手札の自動並び替え用：handShuffled が true の間はシャッフルした並びを維持し、新しいカードが加わったら再び並べ直す */
   var handShuffled = false, guestDrew = false;
-  function sortMyHand(){ myHand.sort(function(a, b){ return (a === 'J' ? 1 : 0) - (b === 'J' ? 1 : 0); }); }
+  /* ジョーカーは右端固定にしない：配られた並び（ランダムな位置）のまま維持し、ターンが替わっても位置を変えない（A同士は同一なので並べ替える必要がない） */
+  function sortMyHand(){ /* 並びは変えない */ }
   function oppName(){ return online ? '相手' : 'CPU'; }
   function viewVisible(){ var v = document.getElementById('view-baba'); return !!(v && !v.hidden); }
   function flipText(s){ if(!s) return s; return String(s).split('あなた').join('').split('相手').join('あなた').split('').join('相手'); }
@@ -8293,7 +8351,17 @@ window.__stopOldmaid = function(){ omTimers.forEach(function(id){ clearTimeout(i
   var lastPair = null, pairSeq = 0, shownPairSeq = 0;
   /* 手札の自動並び替え用：handShuffled が true の間はシャッフルした並びを維持し、新しいカードが加わったら再び小さい順に並べ直す */
   var handShuffled = false, guestDrew = false;
-  function sortMyHand(){ myHand.sort(function(a, b){ var ka = a.j ? 99 : a.r, kb = b.j ? 99 : b.r; return ka - kb || (a.s || 0) - (b.s || 0); }); }
+  /* ジョーカーは右端固定にしない：今いる位置を保ったまま、他のカードだけを小さい順に並べる。
+     配布直後は配られたままのランダムな位置が残り、ターンが替わって並べ直されても右端へは戻らない */
+  function cmpCard(a, b){ return a.r - b.r || (a.s || 0) - (b.s || 0); }
+  function sortMyHand(){
+    var ji = -1;
+    for(var i = 0; i < myHand.length; i++){ if(myHand[i].j){ ji = i; break; } }
+    if(ji < 0){ myHand.sort(cmpCard); return; }
+    var jk = myHand.splice(ji, 1)[0];
+    myHand.sort(cmpCard);
+    myHand.splice(Math.min(ji, myHand.length), 0, jk);
+  }
   function oppName(){ return online ? '相手' : 'CPU'; }
   function viewVisible(){ var v = document.getElementById('view-oldmaid'); return !!(v && !v.hidden); }
   function flipText(s){ if(!s) return s; return String(s).split('あなた').join('').split('相手').join('あなた').split('').join('相手'); }
